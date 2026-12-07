@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Metadata } from 'next';
 import { getCmsValue, getMenuItems, getSettings } from '@/lib/cms';
-import { resolveCategoryOrder } from '@/lib/menu-category-order';
+import { categoryLabel, resolveCategoryOrder } from '@/lib/menu-category-order';
 import { JsonLd, menuNode } from '@/lib/seo';
 import MenuClient from './MenuClient';
 
@@ -9,35 +9,15 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Catering Menus',
-  description: 'Browse our catering menus: buffet packages, chef-carved entrées, Italian dinners, BBQ and more. Acclaimed cuisine in Victoria, BC.',
+  description: 'Sample catering menus with prices from Melting Moments in Victoria, BC: buffet packages, carved entrées, Italian dinners, BBQ, breakfast and lunch.',
   openGraph: {
     url: '/menus',
     siteName: 'Melting Moments Catering',
     locale: 'en_CA',
     type: 'website',
-    description: 'Browse our catering menus. Buffet packages, Italian, BBQ, and more.',
+    description: 'Sample catering menus with prices from Melting Moments in Victoria, BC.',
     images: [{ url: '/og/og-menus.jpg', width: 1200, height: 630, alt: 'Assorted catering dishes by Melting Moments Catering' }],
   },
-};
-
-// Public display names for JSON-LD MenuSection nodes.
-// Keep in sync with formatCategoryName in MenuClient.tsx.
-const CATEGORY_LABELS: Record<string, string> = {
-  BREADS: 'Breads',
-  ANTIPASTO: 'Antipasto Platters',
-  SALADS: 'Salads',
-  STARCHES: 'Starches',
-  VEGETABLES: 'Vegetables',
-  SEAFOOD: 'Gourmet Mirrors',
-  ENTREES: 'Chef Carved',
-  PACKAGES: 'Buffet Packages',
-  SOIREE: 'Soirée',
-  PEASANO: 'Peasano Dinner',
-  MEXICAN: 'Mexican Fiesta',
-  BBQ: 'BBQ Menus',
-  LUNCH: 'Lunch',
-  BREAKFAST: 'Breakfast',
-  BEVERAGES: 'Beverages',
 };
 
 export default async function MenusPage() {
@@ -47,9 +27,9 @@ export default async function MenusPage() {
   ]);
   const cms = (key: string, fallback: string) => getCmsValue(settings, key, fallback);
 
-  const headerIndex = cms('menus_header_index', 'Explore Our Offerings');
-  const headerTitle = cms('menus_header_title', 'CATERING\nMENUS');
-  const disclaimer = cms('menus_disclaimer', 'These catering menus are just a sample of what you can expect. We can customize any menu to suit your needs. All 5% taxes and 15% gratuity are extra. A deposit of 25% is required at time of booking. Balance due 7 days prior to function. Guaranteed number of guests required 2 weeks in advance. Per person pricing based on a minimum of 75 guests. Prices may change without notice.');
+  const headerIndex = cms('menus_header_index', 'Catering');
+  const headerTitle = cms('menus_header_title', 'Sample\nmenus');
+  const disclaimer = cms('menus_disclaimer', 'These are sample menus, and any of them can be changed. 5% tax and 15% gratuity are extra. A 25% deposit is due at booking and the balance 7 days before the event. The final guest count is due 2 weeks before. Per-person prices are based on at least 75 guests. Prices can change without notice.');
 
   // Serialize Convex items to plain objects for the client component
   const menuItems = items.map((item) => ({
@@ -64,7 +44,7 @@ export default async function MenusPage() {
     isFeatured: item.isFeatured,
   }));
 
-  // Section order: CMS-managed via the admin Menu editor ("Order categories"),
+  // Section order: CMS-managed via the admin Menus page ("Reorder categories"),
   // falling back to the original hardcoded order; unknown categories appended.
   const savedOrder = (settings['menu_category_order'] ?? '')
     .split(',')
@@ -76,7 +56,7 @@ export default async function MenusPage() {
   // menuNode emits an Offer only when price is a number (null prices skipped).
   const sections = categoryOrder
     .map((cat) => ({
-      name: CATEGORY_LABELS[cat] ?? cat,
+      name: categoryLabel(cat),
       items: menuItems
         .filter((m) => m.category === cat && m.isActive !== false)
         .sort((a, b) => a.orderIndex - b.orderIndex)
@@ -92,7 +72,7 @@ export default async function MenusPage() {
     <div>
       <header className="container" style={{ paddingTop: 'calc(80px + 3vw)', paddingBottom: 'clamp(1rem, 2vw, 2rem)' }}>
         <div className="menu-index" style={{ marginBottom: '2rem' }}>{headerIndex}</div>
-        <h1 className="haus-display" style={{ marginBottom: '4rem' }}>
+        <h1 className="haus-display" style={{ marginBottom: '4rem', textTransform: 'uppercase' }}>
           {headerTitle.split('\n').map((line, i) => (
             <span key={i}>{line}{i < headerTitle.split('\n').length - 1 && <br />}</span>
           ))}

@@ -35,5 +35,5 @@ export function isValidBannerLink(link: string): boolean {
   }
 }
 
-export const BANNER_LINK_ERROR = "Must be a relative path (e.g. /contact) or a full https:// URL";
-export const BANNER_TEXT_ERROR = 'Banner text is required while the banner is enabled';
+export const BANNER_LINK_ERROR = 'Use a page on this site, such as /contact, or a full address starting with https://';
+export const BANNER_TEXT_ERROR = 'Enter the banner text, or turn the banner off';

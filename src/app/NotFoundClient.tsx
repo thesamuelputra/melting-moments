@@ -23,24 +23,21 @@ export default function NotFoundClient() {
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', backgroundColor: 'var(--clr-bone)', color: 'var(--clr-ink)', padding: '2rem' }}>
       <div className="menu-index" style={{ marginBottom: '2rem' }}>Error 404</div>
-      <h1 className="haus-display" style={{ textTransform: 'uppercase', marginBottom: '2rem' }}>Page Not Found</h1>
+      <h1 className="haus-display" style={{ textTransform: 'uppercase', marginBottom: '2rem' }}>Page not found</h1>
       <p style={{ fontSize: 'var(--text-secondary)', fontFamily: 'var(--font-serif)', maxWidth: '50ch', opacity: 0.8, marginBottom: '3rem' }}>
-        {isGuidosPath
-          ? "The meal you are looking for does not exist or has been moved."
-          : "The culinary experience you are looking for does not exist or has been moved."
-        }
+        There is no page at this address. It may have moved.
       </p>
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         <Link href="/" className="btn-solid">
-          Return Home
+          Home
         </Link>
         {isGuidosPath ? (
           <Link href="/guidos" className="btn-outline">
-            View Menu
+            Guido&apos;s menu
           </Link>
         ) : (
           <Link href="/menus" className="btn-outline">
-            View Menus
+            Catering menus
           </Link>
         )}
       </div>
@@ -49,7 +46,7 @@ export default function NotFoundClient() {
           around 2.7:1 on bone, well under AA. */}
       <div style={{ marginTop: '3rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: '2rem', opacity: 0.7, fontSize: 'var(--text-micro)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
         <Link href="/menus" style={linkStyle}>Catering</Link>
-        <Link href="/guidos" style={linkStyle}>Ready-Made Meals</Link>
+        <Link href="/guidos" style={linkStyle}>Ready-made meals</Link>
         <Link href="/contact" style={linkStyle}>Contact</Link>
       </div>
     </div>

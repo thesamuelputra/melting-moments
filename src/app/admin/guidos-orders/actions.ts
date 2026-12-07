@@ -30,7 +30,7 @@ export async function updateGuidosOrderStatus(id: string, status: OrderStatus): 
     revalidatePath('/admin/guidos-orders');
     return { success: true, id };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not update the order status' };
+    return { success: false, error: 'failed', message: 'Could not change the order status. Try again.' };
   }
 }
 
@@ -47,6 +47,6 @@ export async function deleteGuidosOrder(id: string): Promise<ActionResult> {
     revalidatePath('/admin/guidos-orders');
     return { success: true };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not delete the order' };
+    return { success: false, error: 'failed', message: 'Could not delete the order. Try again.' };
   }
 }

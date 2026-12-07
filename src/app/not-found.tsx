@@ -4,7 +4,7 @@ import NotFoundClient from './NotFoundClient'
 // metadata can only be exported from a server file, so the interactive 404
 // body (usePathname for the Guido's variant) lives in NotFoundClient.
 export const metadata: Metadata = {
-  title: 'Page Not Found',
+  title: 'Page not found',
 }
 
 export default function NotFound() {

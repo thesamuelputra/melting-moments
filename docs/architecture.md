@@ -62,7 +62,7 @@ All tables are defined in `convex/schema.ts`. Convex adds `_id` and `_creationTi
 
 ### menuItems
 
-Catering menu content for `/menus` and the admin Menu Editor. Index: `by_category`.
+Catering menu content for `/menus` and the admin Menus page. Index: `by_category`.
 
 | Field | Type | Notes |
 | --- | --- | --- |

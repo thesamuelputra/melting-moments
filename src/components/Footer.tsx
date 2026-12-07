@@ -11,8 +11,8 @@ export default function Footer() {
   const [year, setYear] = useState(2026);
   useEffect(() => { setYear(new Date().getFullYear()); }, []);
 
-  // Context-aware CTA
-  const ctaText = isGuidosPage ? 'ORDER\nNOW' : 'GET A\nQUOTE';
+  // Guido's pages point to the order form, the rest to the quote request
+  const ctaText = isGuidosPage ? 'Place an\norder' : 'Get a\nquote';
   const ctaHref = isGuidosPage ? '/guidos/order' : '/contact';
 
   return (
@@ -29,19 +29,19 @@ export default function Footer() {
         )}
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '2rem' }}>
             <Link href={ctaHref} className="footer-cta" style={{ textDecoration: 'none' }}>
-                <h2 className="haus-display" style={{ color: 'var(--clr-oat)', margin: 0, fontSize: 'clamp(3rem, 10vw, 8rem)', whiteSpace: 'pre-line' }}>
+                <h2 className="haus-display" style={{ color: 'var(--clr-oat)', margin: 0, fontSize: 'clamp(3rem, 10vw, 8rem)', whiteSpace: 'pre-line', textTransform: 'uppercase' }}>
                     {ctaText}
                 </h2>
             </Link>
-            {/* Cross-sell banner */}
+            {/* A line pointing to the other business */}
             <div style={{ width: '100%', textAlign: 'center', padding: '1rem 0', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)', margin: '1rem 0' }}>
               {isGuidosPage ? (
                 <Link href="/contact" style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.15em', textDecoration: 'none' }}>
-                  Planning an event? <span style={{ textDecoration: 'underline' }}>Explore Melting Moments Catering →</span>
+                  Catering for weddings and events: <span style={{ textDecoration: 'underline' }}>Melting Moments →</span>
                 </Link>
               ) : (
                 <Link href="/guidos" style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.15em', textDecoration: 'none' }}>
-                  Craving Italian at home? <span style={{ textDecoration: 'underline' }}>Order from Guido&apos;s Gourmet →</span>
+                  Ready-made Italian meals: <span style={{ textDecoration: 'underline' }}>Guido&apos;s Gourmet →</span>
                 </Link>
               )}
             </div>
@@ -56,16 +56,16 @@ export default function Footer() {
                     <div className="footer-nav__group">
                         <div className="footer-nav__heading">Guido&apos;s</div>
                         <Link href="/guidos">Menu</Link>
-                        <Link href="/guidos#stockists">Where to Buy</Link>
+                        <Link href="/guidos#stockists">Where to buy</Link>
                         <Link href="/guidos/order">Order</Link>
                     </div>
                     <div className="footer-nav__group">
-                        <div className="footer-nav__heading">Discover</div>
-                        <Link href="/about">About Us</Link>
+                        <div className="footer-nav__heading">About</div>
+                        <Link href="/about">About us</Link>
                         <Link href="/chef-paul">Chef Paul</Link>
                         <Link href="/testimonials">Testimonials</Link>
                         <Link href="/faq">FAQ</Link>
-                        <Link href="/service-area">Service Area</Link>
+                        <Link href="/service-area">Service area</Link>
                     </div>
                 </div>
                 {/* Semantic <address> for NAP extraction; fontStyle reset keeps the visual identical */}
@@ -73,7 +73,7 @@ export default function Footer() {
                     <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a> · <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · {SITE.addressDisplay}
                 </address>
                 <div style={{ marginBottom: '0.75rem', fontSize: '0.75rem' }}>
-                    Consultations &amp; tastings by appointment
+                    Consultations and tastings by appointment
                 </div>
                 <div className="footer-nav__legal" style={{ fontSize: '0.75rem' }}>
                     <Link href="/privacy">Privacy</Link>

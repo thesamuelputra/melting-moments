@@ -153,7 +153,7 @@ export async function proxy(request: NextRequest) {
 
     if (isContactRateLimited(ip)) {
       return NextResponse.json(
-        { error: 'Too many requests. Please try again later.' },
+        { error: 'Too many requests. Wait a minute and try again.' },
         { status: 429 }
       );
     }

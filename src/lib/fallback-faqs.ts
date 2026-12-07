@@ -23,61 +23,61 @@ export const FALLBACK_FAQS: FallbackFaq[] = [
   {
     question: 'How far in advance should I book?',
     answer:
-      'For weddings, we recommend booking 9-12 months in advance. For other events, 2-3 months is preferred, though we can sometimes accommodate shorter notices.',
+      'For a wedding, 9 to 12 months ahead. For other events, 2 to 3 months. Shorter notice is sometimes possible.',
     category: 'catering',
   },
   {
-    question: 'Do you provide tastings?',
+    question: 'Do you offer tastings?',
     answer:
-      'Yes. Once an initial proposal is approved, we schedule a private tasting with Chef Paul to finalize the menu.',
+      'Yes. Once you approve the proposal, we book a private tasting with Chef Paul to settle the menu.',
     category: 'catering',
   },
   {
     question: 'Are staff and rentals included?',
     answer:
-      'Our proposals are comprehensive and customized. We can include professional waitstaff, bartenders, and coordinate all necessary rentals (linens, glassware, plates) based on your needs.',
+      'They can be. A proposal can include servers and bartenders, and we can arrange rentals such as linens, glassware and plates.',
     category: 'catering',
   },
   {
     question: 'Do you accommodate dietary restrictions?',
     answer:
-      'Absolutely. We are highly experienced in creating exceptional vegan, gluten-free, and allergy-safe menus that meet our exacting standards.',
+      'Yes. We cook vegan, gluten-free and allergy-safe menus. Tell us what your guests need when you ask for a quote.',
     category: 'catering',
   },
   // ===== Guido's Gourmet (ready-made meals) =====
   {
-    question: 'How do I place an order for ready-made meals?',
+    question: 'How do I order ready-made meals?',
     answer:
-      'Visit our Order page and fill out the form with your meal selections. Chef Paul will confirm your order and arrange delivery or pickup within 24 hours.',
+      'Fill in the order form with the meals you want. Chef Paul replies within 24 hours to confirm the order and arrange delivery or pickup.',
     category: 'guidos',
   },
   {
     question: 'What is the delivery fee?',
-    answer: 'Delivery is a flat rate of $12.50 anywhere in the Greater Victoria area.',
+    answer: 'Delivery is $12.50 anywhere in Greater Victoria.',
     category: 'guidos',
   },
   {
     question: 'Can I pick up my order instead?',
     answer:
-      'Yes. Pickup is available by appointment at 614 Grenville Ave, Esquimalt. Paul will arrange a time that works when he confirms your order.',
+      'Yes, by appointment at 614 Grenville Ave, Esquimalt. Paul sets a time with you when he confirms the order.',
     category: 'guidos',
   },
   {
-    question: 'How long do the meals last?',
+    question: 'How long do the meals keep?',
     answer:
-      'Most meals are fresh and should be consumed within 3-5 days when refrigerated. Soups and stews freeze well for up to 3 months. Reheating instructions are included with each order.',
+      'Most meals keep 3 to 5 days in the fridge. Soups and stews can be frozen for up to 3 months. Reheating instructions come with each order.',
     category: 'guidos',
   },
   {
-    question: 'Do you accommodate dietary restrictions for ready-made meals?',
+    question: 'Are there ready-made meals for dietary restrictions?',
     answer:
-      'Yes. We offer vegan and vegetarian options. If you have specific allergies, mention them in the order notes and Paul will advise on safe options.',
+      'There are vegan and vegetarian meals. If you have allergies, note them on the order form and Paul will tell you which meals are safe.',
     category: 'guidos',
   },
   {
     question: 'What are Tiramisu Cans?',
     answer:
-      'Individual-portion tiramisu in sealed cans, available in 5 flavours. They keep refrigerated for up to 2 weeks and make perfect gifts.',
+      'Single servings of tiramisu in sealed cans, in 5 flavours. They keep for up to 2 weeks in the fridge.',
     category: 'guidos',
   },
 ];

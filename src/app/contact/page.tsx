@@ -6,9 +6,9 @@ import { SITE } from '@/lib/seo';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  // Root layout template appends ' | Melting Moments Catering Victoria BC'
+  // Root layout template appends ' | Melting Moments Catering, Victoria BC'
   title: 'Contact & Quotes',
-  description: 'Get in touch with Melting Moments Catering to plan your wedding or event in Victoria, BC.',
+  description: 'Contact details for Melting Moments Catering in Esquimalt, and a form to request a quote for a wedding or event in Greater Victoria, BC.',
   openGraph: {
     // Page-level openGraph replaces the root object; re-specify the shared fields.
     type: 'website',

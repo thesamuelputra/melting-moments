@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { chromeBottom } from '@/lib/fixed-chrome';
+import { categoryLabel } from '@/lib/menu-category-order';
 
 type MenuItem = {
   id: string;
@@ -89,27 +90,6 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
     return map;
   }, [availableCategories, menuItems]);
 
-  const formatCategoryName = (cat: string) => {
-    const map: Record<string, string> = {
-      'BREADS': 'Breads',
-      'ANTIPASTO': 'Antipasto Platters',
-      'SALADS': 'Salads',
-      'STARCHES': 'Starches',
-      'VEGETABLES': 'Vegetables',
-      'SEAFOOD': 'Gourmet Mirrors',
-      'ENTREES': 'Chef Carved',
-      'PACKAGES': 'Buffet Packages',
-      'SOIREE': 'Soirée',
-      'PEASANO': 'Peasano Dinner',
-      'MEXICAN': 'Mexican Fiesta',
-      'BBQ': 'BBQ Menus',
-      'LUNCH': 'Lunch',
-      'BREAKFAST': 'Breakfast',
-      'BEVERAGES': 'Beverages'
-    };
-    return map[cat] || cat;
-  };
-
   const sectionId = (cat: string) => `menu-${cat.toLowerCase()}`;
 
   // Jump from the sticky index to a section. The anchor href is the no-JS
@@ -186,7 +166,7 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
             className={spyActive === sectionId(cat) ? 'menu-rail__active' : undefined}
             onClick={(e) => handleIndexClick(e, cat)}
           >
-            {formatCategoryName(cat)}
+            {categoryLabel(cat)}
           </a>
         ))}
       </nav>
@@ -207,17 +187,16 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
           <nav aria-label="Menu sections" style={{ position: 'sticky', top: 'calc(var(--banner-height) + var(--nav-height) + 20px)', alignSelf: 'start' }}>
             <div className="menu-index" style={{ marginBottom: '1.5rem' }}>Sections</div>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {availableCategories.map((cat, i) => {
+              {availableCategories.map((cat) => {
                 const current = spyActive === sectionId(cat);
                 return (
                   <li key={cat} style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem' }}>
-                    <span className="menu-index" style={{ opacity: current ? 1 : 0.75 }}>{String(i + 1).padStart(2, '0')}</span>
                     <a
                       href={`#${sectionId(cat)}`}
                       onClick={(e) => handleIndexClick(e, cat)}
                       className={`noire-serif menu-index-link${current ? ' is-current' : ''}`}
                     >
-                      {formatCategoryName(cat)}
+                      {categoryLabel(cat)}
                     </a>
                   </li>
                 );
@@ -243,8 +222,7 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
                   id={sectionId(cat)}
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: allIncluded ? '1.5rem' : '3rem', marginTop: showTopBorder ? '4rem' : 0, borderTop: showTopBorder ? '1px solid var(--clr-charcoal)' : 'none', paddingTop: showTopBorder ? '3rem' : 0, scrollMarginTop: 'calc(var(--banner-height) + var(--nav-height) + var(--menu-rail-height) + 16px)' }}
                 >
-                  <h2 className="noire-serif" style={{ color: 'var(--clr-ink)' }}>{formatCategoryName(cat)}</h2>
-                  <span className="menu-index">{String(groupIdx + 1).padStart(2, '0')}</span>
+                  <h2 className="noire-serif" style={{ color: 'var(--clr-ink)' }}>{categoryLabel(cat)}</h2>
                 </div>
 
                 {/* Single quiet note for sections with no per-item pricing */}
@@ -259,14 +237,14 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
                   return (
                     <div key={item.id} className="menu-grid-constraint">
                       {/* The empty first cell keeps the 3-column reading grid
-                          aligned; the section header carries the index marker. */}
+                          aligned. */}
                       <div aria-hidden="true" />
                       <div>
                         <h3 className="noire-serif" style={{ fontSize: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                           {item.name}
                           {item.isFeatured && (
                             <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.1em', backgroundColor: 'var(--clr-ink)', color: 'var(--clr-bone)', padding: '0.2rem 0.5rem', marginLeft: '0.75rem', verticalAlign: 'middle', fontWeight: 600 }}>
-                              Chef&apos;s Pick
+                              Chef&apos;s pick
                             </span>
                           )}
                         </h3>
@@ -300,11 +278,11 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
           {disclaimer}
         </p>
         <div style={{ marginTop: '2rem' }}>
-          <Link href="/contact" className="btn-solid">Book Your Event</Link>
+          <Link href="/contact" className="btn-solid">Get a quote</Link>
         </div>
       </div>
 
-      {/* Sticky "Get a Quote" CTA, offset so it never collides with the
+      {/* Sticky "Get a quote" CTA, offset so it never collides with the
           scroll-to-top control. */}
       <Link
         href="/contact"
@@ -327,7 +305,7 @@ export default function MenuClient({ menuItems, disclaimer, categoryOrder }: { m
         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
         onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
       >
-        Get a Quote
+        Get a quote
       </Link>
 
       {/* Scroll-to-top button stays mounted so it can fade out instead of

@@ -121,16 +121,6 @@
   opacity: 1;
 }
 
-/* The client's tagline, once per page, in the serif's italic on the green block */
-.g-tagline {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-  line-height: 1.2;
-  color: var(--clr-oat);
-  margin-bottom: 2.5rem;
-}
-
 /* The floating order pill keeps a solid fill when hovered over scrolling content */
 .brand-guidos .btn-solid--stay:hover,
 .brand-guidos .btn-solid--stay:focus-visible {

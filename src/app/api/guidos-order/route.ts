@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     // Spam protection honeypot
     if (body.website) {
        console.log('[Guidos Order API] Honeypot triggered, rejecting silently.');
-       return NextResponse.json({ success: true, message: 'Order received.' });
+       return NextResponse.json({ success: true, message: 'Order received' });
     }
 
     // Authoritative rate limit, backed by Convex. The in-memory limiter in
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     const eEmail = escapeHtml(email);
     const ePhone = escapeHtml(phone);
     const eItems = escapeHtml(items);
-    const eDeliveryMethod = deliveryMethod === 'delivery' ? `Delivery (${GUIDOS_DELIVERY_FEE}) to ${escapeHtml(address)}` : `Pickup at ${SITE.addressShort}`;
+    const eDeliveryMethod = deliveryMethod === 'delivery' ? `Delivery (${GUIDOS_DELIVERY_FEE}) to ${escapeHtml(address)}` : `Pickup by appointment at ${SITE.addressShort}`;
     const eNotes = escapeHtml(notes);
 
     // Persist to Convex database
@@ -99,19 +99,19 @@ export async function POST(request: Request) {
           from: `Guido's Gourmet <${FROM_ADDRESS}>`,
           to: process.env.OWNER_EMAIL || SITE.email,
           replyTo: email,
-          subject: `New Guido's Gourmet Order from ${clean(name)}`,
+          subject: `New Guido's Gourmet order from ${clean(name)}`,
           html: `
-            <h2>New Ready-Made Meals Order</h2>
+            <h2>New Guido's Gourmet order</h2>
             <p><strong>Name:</strong> ${eName}</p>
             <p><strong>Email:</strong> ${eEmail}</p>
             <p><strong>Phone:</strong> ${ePhone}</p>
-            <p><strong>Delivery:</strong> ${eDeliveryMethod}</p>
+            <p><strong>Delivery or pickup:</strong> ${eDeliveryMethod}</p>
             <hr/>
-            <p><strong>Order Items:</strong></p>
+            <p><strong>Items:</strong></p>
             <pre style="white-space: pre-wrap; font-family: inherit;">${eItems}</pre>
             ${eNotes ? `<p><strong>Notes:</strong> ${eNotes}</p>` : ''}
             <br/>
-            <p><a href="https://meltingmoments.ca/admin">View in Admin Dashboard</a></p>
+            <p><a href="https://meltingmoments.ca/admin">Open the admin</a></p>
           `
         });
 
@@ -129,18 +129,18 @@ export async function POST(request: Request) {
         const { error: confirmationEmailError } = await resend!.emails.send({
           from: `Guido's Gourmet <${FROM_ADDRESS}>`,
           to: email,
-          subject: 'Guido\'s Gourmet: Order Received',
+          subject: "We received your Guido's Gourmet order",
           html: `
             <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; color: #070707;">
               <div style="text-align: center; padding: 3rem 2rem; border-bottom: 1px solid #eee;">
                 <h1 style="font-size: 1.8rem; font-weight: 400; margin: 0;">Guido's Gourmet</h1>
-                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.5; margin-top: 0.5rem;">Ready-Made Italian Meals</p>
+                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.5; margin-top: 0.5rem;">Ready-made Italian meals</p>
               </div>
               <div style="padding: 2rem;">
                 <p style="font-size: 1rem; line-height: 1.6;">Dear ${eName},</p>
                 <p style="font-size: 1rem; line-height: 1.6;">Thank you for your order. Chef Paul will review it and confirm within 24 hours.</p>
                 <div style="background: #F7F6F0; padding: 1.5rem; margin: 1.5rem 0; border-left: 3px solid #070707;">
-                  <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5;">Your Order</p>
+                  <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5;">Your order</p>
                   <pre style="white-space: pre-wrap; font-family: inherit; margin: 0.5rem 0;">${eItems}</pre>
                   <p style="margin: 0.5rem 0 0 0;"><strong>${eDeliveryMethod}</strong></p>
                 </div>
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
                 <p style="font-size: 1rem; line-height: 1.6; margin-top: 1.5rem;">Warm regards,<br/>Chef Paul Silletta<br/><span style="opacity: 0.5; font-size: 0.85rem;">Guido's Gourmet</span></p>
               </div>
               <div style="text-align: center; padding: 1.5rem 2rem; border-top: 1px solid #eee; font-size: 0.7rem; opacity: 0.4;">
-                ${SITE.addressFull} · ${SITE.phoneDisplay}
+                ${SITE.addressFull}<br/>${SITE.phoneDisplay}
               </div>
             </div>
           `
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
 
     console.log(`[Guidos Order API] Order received (${deliveryMethod}) from ${name.charAt(0)}***.`);
     
-    return NextResponse.json({ success: true, message: 'Order received.' });
+    return NextResponse.json({ success: true, message: 'Order received' });
   } catch (error) {
     console.error('[Guidos Order API] Error processing order:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

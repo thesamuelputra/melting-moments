@@ -5,13 +5,13 @@ import { JsonLd, breadcrumbList, personChefPaul } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Chef Paul Silletta',
-  description: "Meet Chef Paul Silletta: 17 years of culinary craft behind Melting Moments Catering and Guido's Gourmet in Victoria, BC.",
+  description: "Chef Paul Silletta runs Melting Moments Catering and Guido's Gourmet in Victoria, BC. He has cooked for weddings and events for 17 years.",
   openGraph: {
     url: '/chef-paul',
     siteName: 'Melting Moments Catering',
     locale: 'en_CA',
     type: 'website',
-    images: [{ url: '/og/og-chef.jpg', width: 1200, height: 630, alt: 'Chef Paul Silletta finishing a plate with red wine reduction' }],
+    images: [{ url: '/og/og-chef.jpg', width: 1200, height: 630, alt: 'Chef Paul Silletta in the kitchen, with copper pans and a heat lamp behind him' }],
   },
 }
 
@@ -20,17 +20,17 @@ export const revalidate = 300;
 export default async function ChefPaul() {
   const cms = await getCmsContent();
 
-  const heading = cms('chef_paul_heading', 'GET TO KNOW \nCHEF PAUL');
-  const intro = cms('chef_paul_intro', 'Paul cooks the way he grew up eating, with family recipes at the heart of it and flavours picked up along the way, from Italian to Southwest and most points between.');
-  const bio = cms('chef_paul_bio', 'Seventeen years in, Paul still plans every menu himself. From your first call, you are talking to the person who will be cooking at your event.');
+  const heading = cms('chef_paul_heading', 'Chef Paul\nSilletta');
+  const intro = cms('chef_paul_intro', 'Paul cooks from family recipes, most of them Italian. Over the years he has added dishes from other cuisines, including Southwest cooking.');
+  const bio = cms('chef_paul_bio', 'He has run the kitchen for 17 years and still plans every menu himself. Catering clients meet with him for the consultation and the tasting.');
 
   return (
     <div>
       <JsonLd data={personChefPaul()} />
       <JsonLd data={breadcrumbList([{ name: 'Home', path: '/' }, { name: 'Chef Paul Silletta', path: '/chef-paul' }])} />
       <header className="container" style={{ paddingTop: 'calc(80px + 3vw)', paddingBottom: 'clamp(4rem, 10vw, 8rem)' }}>
-        <div className="menu-index" style={{ marginBottom: '2rem' }}>About Us</div>
-        <h1 className="haus-display" style={{ maxWidth: '900px', position: 'relative', zIndex: 2, whiteSpace: 'pre-line' }}>
+        <div className="menu-index" style={{ marginBottom: '2rem' }}>About</div>
+        <h1 className="haus-display" style={{ maxWidth: '900px', position: 'relative', zIndex: 2, whiteSpace: 'pre-line', textTransform: 'uppercase' }}>
           {heading}
         </h1>
         

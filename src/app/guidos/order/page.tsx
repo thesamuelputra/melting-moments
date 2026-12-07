@@ -19,14 +19,14 @@ export default function GuidosOrderPage() {
         {/* LEFT COLUMN: page title and the practical facts */}
         <div>
           <div className="menu-index" style={{ marginBottom: '2rem' }}>Guido&apos;s Gourmet</div>
-          <h1 className="haus-display" style={{ fontSize: 'clamp(3rem, 6vw, 6rem)' }}>ORDER</h1>
+          <h1 className="haus-display" style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', textTransform: 'uppercase' }}>Order</h1>
           {/* The rule centres itself by default; this margin keeps it under the left edge of the title */}
           <div className="g-tricolor g-tricolor--rule" aria-hidden="true" style={{ margin: '1.5rem 0 3rem' }} />
           <div style={{ display: 'grid', gap: '3rem' }}>
             <div>
               <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>How it works</h2>
               <p style={groupTextStyle}>
-                Tell us what you would like. This is a request, not a confirmed order. Chef Paul confirms your items, total and pickup or delivery within 24 hours. There is no online payment; nothing is charged until he has confirmed your total.
+                Tell us what you would like. Chef Paul confirms your items, total and pickup or delivery within 24 hours.
               </p>
             </div>
             <div>
@@ -38,7 +38,7 @@ export default function GuidosOrderPage() {
             </div>
             <div>
               <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Delivery</h2>
-              <p style={groupTextStyle}>Flat rate {GUIDOS_DELIVERY_FEE} anywhere in Victoria.</p>
+              <p style={groupTextStyle}>Flat rate {GUIDOS_DELIVERY_FEE} anywhere in Greater Victoria.</p>
             </div>
             <div>
               <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Questions</h2>

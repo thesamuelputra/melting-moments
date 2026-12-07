@@ -51,6 +51,6 @@ export async function saveBusinessSettings(settings: Record<string, string>): Pr
     return { success: true };
   } catch (error) {
     console.error('Failed to save settings:', error);
-    return { success: false, error: 'failed', message: 'Could not save settings' };
+    return { success: false, error: 'failed', message: 'Could not save the settings. Try again.' };
   }
 }

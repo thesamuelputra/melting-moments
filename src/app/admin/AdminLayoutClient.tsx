@@ -12,8 +12,8 @@ const BREADCRUMBS: Array<{ match: (p: string) => boolean; crumbs: Array<{ label:
   { match: p => p === '/admin', crumbs: [{ label: 'Dashboard' }] },
   { match: p => p.startsWith('/admin/inquiries'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Inquiries' }] },
   { match: p => p.startsWith('/admin/banner'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Banner' }] },
-  { match: p => p.startsWith('/admin/content'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Site Content' }] },
-  { match: p => p.startsWith('/admin/menus'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Menu Editor' }] },
+  { match: p => p.startsWith('/admin/content'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Site content' }] },
+  { match: p => p.startsWith('/admin/menus'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Menus' }] },
   { match: p => p.startsWith('/admin/faq'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'FAQ' }] },
   { match: p => p.startsWith('/admin/testimonials'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: 'Content', href: undefined }, { label: 'Testimonials' }] },
   { match: p => p.startsWith('/admin/guidos-products'), crumbs: [{ label: 'Dashboard', href: '/admin' }, { label: "Guido's Gourmet", href: undefined }, { label: 'Products' }] },
@@ -47,13 +47,13 @@ function buildNavItems(bannerEnabled: boolean): NavItem[] {
         <path d="M12 12h.01" />
       </svg>
     )},
-    { href: '/admin/content', label: 'Site Content', icon: (
+    { href: '/admin/content', label: 'Site content', icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
       </svg>
     )},
-    { href: '/admin/menus', label: 'Menu Editor', icon: (
+    { href: '/admin/menus', label: 'Menus', icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
         <polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
@@ -223,9 +223,9 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
             style={{ background: 'white', borderRadius: '10px', padding: '2rem', maxWidth: '380px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="admin-unsaved-title" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, marginBottom: '0.75rem' }}>Unsaved Changes</h3>
+            <h3 id="admin-unsaved-title" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, marginBottom: '0.75rem' }}>{navConfirm.type === 'logout' ? 'Log out without saving?' : 'Leave without saving?'}</h3>
             <p id="admin-unsaved-desc" style={{ fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-              You have unsaved changes on this page. If you leave now, your edits will be lost.
+              Your changes on this page will be lost.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
               <button ref={stayBtnRef} className="admin-btn" onClick={() => setNavConfirm(null)}>Stay</button>
@@ -248,7 +248,7 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
       <aside className={`admin-sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar__brand">
           <div className="admin-sidebar__brand-name">Melting Moments</div>
-          <span>Admin Console</span>
+          <span>Admin</span>
         </div>
 
         <nav className="admin-sidebar__nav" aria-label="Primary">
@@ -273,7 +273,7 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
                 {item.liveTag && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.55rem', textTransform: 'uppercase', letterSpacing: '0.08em', background: 'rgba(16,185,129,0.2)', color: '#6EE7B7', padding: '0.15rem 0.4rem', borderRadius: '20px', fontWeight: 600 }}>
                     <span style={{ width: '5px', height: '5px', background: '#34D399', borderRadius: '50%', animation: 'pulse 2s infinite' }} />
-                    Live
+                    On
                   </span>
                 )}
               </Link>
@@ -282,7 +282,7 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
         </nav>
 
         <div className="admin-sidebar__footer">
-          <Link href="/" target="_blank" rel="noopener noreferrer">View Live Site →</Link>
+          <Link href="/" target="_blank" rel="noopener noreferrer">View site →</Link>
         </div>
       </aside>
 
@@ -290,7 +290,7 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
       <div className="admin-main">
         <header className="admin-topbar">
           <div className="admin-topbar__left">
-            <button className="admin-topbar__hamburger" onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Toggle Menu" aria-expanded={isSidebarOpen}>
+            <button className="admin-topbar__hamburger" onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Navigation" aria-expanded={isSidebarOpen}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20">
                 <line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" />
               </svg>
@@ -333,7 +333,7 @@ export default function AdminLayoutClient({ children, bannerEnabled, displayName
                 }
               }}
             >
-              <button type="submit" style={{ background: 'none', border: 'none', fontSize: '0.75rem', color: '#EF4444', cursor: 'pointer', marginLeft: '1rem', fontWeight: 500 }}>Logout</button>
+              <button type="submit" style={{ background: 'none', border: 'none', fontSize: '0.75rem', color: '#EF4444', cursor: 'pointer', marginLeft: '1rem', fontWeight: 500 }}>Log out</button>
             </form>
           </div>
         </header>

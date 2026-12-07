@@ -6,13 +6,13 @@ import { AREA_SERVED, BUSINESS_ID, JsonLd, SITE, breadcrumbList } from '@/lib/se
 
 export const metadata: Metadata = {
   title: 'Event Catering',
-  description: 'Event catering in Victoria, BC: corporate functions, private celebrations and dinners aboard a yacht, cooked on site by Chef Paul Silletta.',
+  description: 'Event catering in Victoria, BC: corporate functions, private parties and dinners aboard yachts. Chef Paul Silletta plans the menu, and his team cooks it at your venue.',
   openGraph: {
     url: '/events',
     siteName: 'Melting Moments Catering',
     locale: 'en_CA',
     type: 'website',
-    description: 'Event catering in Victoria, BC, from boardroom lunches to dinner on the water.',
+    description: 'Event catering in Victoria, BC: corporate functions, private parties and dinners aboard yachts.',
     images: [{ url: '/og/og-events.jpg', width: 1200, height: 630, alt: 'Plated dinner entrée by Melting Moments Catering' }],
   },
 };
@@ -25,7 +25,7 @@ const eventService = {
   name: 'Event Catering',
   serviceType: 'Event catering',
   description:
-    'Event catering in Victoria, BC: corporate functions, private celebrations and dinners aboard a yacht, cooked on site by Chef Paul Silletta.',
+    'Event catering in Victoria, BC: corporate functions, private parties and dinners aboard yachts. Chef Paul Silletta plans the menu, and his team cooks it at your venue.',
   url: `${SITE.url}/events`,
   provider: { '@id': BUSINESS_ID },
   areaServed: AREA_SERVED,
@@ -34,17 +34,17 @@ const eventService = {
 export default async function Events() {
   const cms = await getCmsContent();
 
-  const subtitle = cms('events_header_subtitle', 'Information');
+  const subtitle = cms('events_header_subtitle', 'Catering');
   const title = cms('events_header_title', 'Events');
-  const heading = cms('events_heading', 'Any Occasion, In Good Hands');
-  const body1 = cms('events_body_1', 'Corporate functions, milestone birthdays, anniversaries, holiday parties, dinner aboard a yacht: whatever the occasion, we bring the kitchen to you and serve a proper meal in your own space, without the fuss.');
-  const body2 = cms('events_body_2', "Whether it's a boardroom lunch for 20, an intimate dinner for 12 or a gala for 300, Chef Paul builds every course around the host and the guests in the room.");
-  const ctaButton = cms('events_cta_button', 'Plan Your Event');
+  const heading = cms('events_heading', 'Event catering');
+  const body1 = cms('events_body_1', 'We cater corporate functions, birthdays, anniversaries, holiday parties and dinners aboard yachts.');
+  const body2 = cms('events_body_2', 'Events can have up to 300 guests. We also cater small ones, such as a boardroom lunch for 20 or a dinner for 12.');
+  const ctaButton = cms('events_cta_button', 'Get a quote');
 
   const cards = [
-    { title: cms('events_card1_title', 'Your Venue, Our Craft'), desc: cms('events_card1_desc', 'We bring a full-service kitchen to any location: your office, your home, a vineyard, a yacht, or a heritage venue.') },
-    { title: cms('events_card2_title', 'Tailored Menus'), desc: cms('events_card2_desc', 'No templates. Every menu is designed from scratch after a personal consultation with Chef Paul.') },
-    { title: cms('events_card3_title', 'Service That Stays Out of the Way'), desc: cms('events_card3_desc', 'Our staff are attentive without hovering, so your guests remember the food and the night, not the logistics.') },
+    { title: cms('events_card1_title', 'At your venue'), desc: cms('events_card1_desc', 'We set up a working kitchen where the event is: an office, a home, a vineyard, a yacht or a heritage venue.') },
+    { title: cms('events_card2_title', 'Menus'), desc: cms('events_card2_desc', 'Chef Paul writes the menu after a consultation with you. The sample menus are a starting point and any of them can be changed.') },
+    { title: cms('events_card3_title', 'Service'), desc: cms('events_card3_desc', 'Our staff serve the meal and look after your guests.') },
   ];
 
   return (
@@ -72,7 +72,7 @@ export default async function Events() {
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
                   <Link href="/contact" className="btn-solid">{ctaButton}</Link>
-                  <Link href="/menus" className="btn-outline">View Menus</Link>
+                  <Link href="/menus" className="btn-outline">View menus</Link>
                 </div>
               </div>
             </div>

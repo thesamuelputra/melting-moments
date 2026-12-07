@@ -21,7 +21,7 @@ export const SITE = {
   country: 'CA',
   geo: { latitude: 48.4304, longitude: -123.4183 },
   description:
-    'Melting Moments provides fully custom catering for weddings and events across Victoria, BC, cooked from scratch by Chef Paul Silletta.',
+    'Catering for weddings and events in Greater Victoria, BC, by Chef Paul Silletta. Everything is cooked from scratch.',
   facebook: 'https://www.facebook.com/MeltingMomentsCatering',
 
   /* Display helpers: every human-facing NAP rendering imports these so the
@@ -151,7 +151,7 @@ export function catererNode(opts: CatererOptions = {}): Record<string, unknown> 
       '@type': 'Person',
       '@id': `${SITE.url}/chef-paul#person`,
       name: 'Paul Silletta',
-      jobTitle: 'Executive Chef & Owner',
+      jobTitle: 'Chef and owner',
       url: `${SITE.url}/chef-paul`,
     },
     image: opts.image ?? `${SITE.url}/og/og-default.jpg`,
@@ -160,7 +160,7 @@ export function catererNode(opts: CatererOptions = {}): Record<string, unknown> 
       '@type': 'Offer',
       name: "Guido's Gourmet Ready-Made Meals",
       description:
-        'Homemade Italian meals ready to heat and serve. Delivery available in Victoria, BC.',
+        'Ready-made Italian meals to heat at home, with delivery in Greater Victoria, BC.',
       url: `${SITE.url}/guidos`,
     },
   };
@@ -282,7 +282,7 @@ export function personChefPaul(): Record<string, unknown> {
     '@type': 'Person',
     '@id': `${SITE.url}/chef-paul#person`,
     name: 'Paul Silletta',
-    jobTitle: 'Executive Chef & Owner',
+    jobTitle: 'Chef and owner',
     url: `${SITE.url}/chef-paul`,
     worksFor: { '@id': BUSINESS_ID },
     knowsAbout: SERVES_CUISINE,

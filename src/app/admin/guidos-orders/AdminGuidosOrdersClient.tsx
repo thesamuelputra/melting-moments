@@ -47,7 +47,15 @@ const FAILED: ActionResult = { success: false, error: 'failed' };
 
 const isOrderStatus = (s: string): s is OrderStatus => (STATUS_OPTIONS as readonly string[]).includes(s);
 
-const statusLabel = (s: string) => s.replace('_', ' ');
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  received: 'Received',
+  preparing: 'Preparing',
+  ready: 'Ready',
+  delivered: 'Delivered',
+  picked_up: 'Picked up',
+};
+
+const statusLabel = (s: string) => (isOrderStatus(s) ? STATUS_LABELS[s] : s.replace('_', ' '));
 
 const isTerminal = (s: string) => s === 'delivered' || s === 'picked_up';
 
@@ -173,7 +181,7 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
     } else {
       // Rollback to the snapshot status (row position is unchanged).
       setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: previous } : o)));
-      surfaceFailure(res, 'Could not update status. Change reverted');
+      surfaceFailure(res, 'Could not change the status, so it was undone. Try again.');
     }
     markPending(order.id, false);
   };
@@ -211,7 +219,7 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
         next.splice(Math.min(Math.max(originalIndex, 0), next.length), 0, order);
         return next;
       });
-      surfaceFailure(res, 'Could not delete. Order restored');
+      surfaceFailure(res, `Could not delete ${order.customerName}'s order. Try again.`);
     }
   };
 
@@ -222,7 +230,7 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
       await navigator.clipboard.writeText(orderSummary(order));
       toast.success('Order summary copied');
     } catch {
-      toast.error('Could not copy to the clipboard');
+      toast.error('Could not copy the order summary. Try again.');
     }
   };
 
@@ -233,9 +241,9 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Guido&apos;s Orders</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Guido&apos;s Gourmet orders</h2>
           <p style={{ fontSize: '0.8rem', color: '#6B7280' }}>
-            {orders.length} total orders · {activeCount} active
+            {orders.length} order{orders.length === 1 ? '' : 's'}, {activeCount} active
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -281,7 +289,6 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
               className={`admin-btn admin-btn--sm ${filterStatus === status ? 'admin-btn--primary' : ''}`}
               aria-pressed={filterStatus === status}
               onClick={() => setFilterStatus(status)}
-              style={{ textTransform: 'capitalize' }}
             >
               {statusLabel(status)} ({count})
             </button>
@@ -330,7 +337,6 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
                           fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '4px',
                           background: STATUS_COLORS[order.status]?.bg ?? '#E5E7EB',
                           color: STATUS_COLORS[order.status]?.color ?? '#374151',
-                          textTransform: 'capitalize',
                         }}
                       >
                         {statusLabel(order.status)}
@@ -348,7 +354,7 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
                           aria-label={`Order status for ${order.customerName}`}
                           disabled={pending}
                           onChange={(e) => requestStatusChange(order, e.target.value as OrderStatus)}
-                          style={{ fontSize: '0.7rem', padding: '0.3rem 0.4rem', textTransform: 'capitalize' }}
+                          style={{ fontSize: '0.7rem', padding: '0.3rem 0.4rem' }}
                         >
                           {!isOrderStatus(order.status) && (
                             <option value="" disabled>
@@ -385,7 +391,7 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
                       <td colSpan={5} style={{ background: '#F9FAFB', padding: '1rem 1.5rem' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', fontSize: '0.85rem' }}>
                           <div>
-                            <strong style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6B7280' }}>Order Items</strong>
+                            <strong style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6B7280' }}>Items</strong>
                             <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', marginTop: '0.5rem', lineHeight: 1.5 }}>{order.items}</pre>
                           </div>
                           <div>
@@ -426,8 +432,8 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF' }}>
                   {orders.length === 0
-                    ? 'No orders yet.'
-                    : 'No orders match the current search / filter.'}
+                    ? "No orders yet. Orders sent through the Guido's order form appear here."
+                    : 'No orders match the search or filter.'}
                 </td>
               </tr>
             )}
@@ -438,10 +444,10 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
       {/* Backwards status transition confirmation */}
       <ConfirmDialog
         open={confirmingStatus !== null}
-        title="Move order backwards?"
+        title="Move this order back?"
         body={
           confirmingStatus
-            ? `${confirmingStatus.order.customerName}'s order goes from “${statusLabel(confirmingStatus.order.status)}” back to “${statusLabel(confirmingStatus.to)}”.`
+            ? `${confirmingStatus.order.customerName}'s order goes from "${statusLabel(confirmingStatus.order.status)}" back to "${statusLabel(confirmingStatus.to)}".`
             : undefined
         }
         confirmLabel="Move back"
@@ -458,14 +464,14 @@ export default function AdminGuidosOrdersClient({ initialOrders }: { initialOrde
         open={confirmingDelete !== null}
         title={
           confirmingDelete && !isTerminal(confirmingDelete.status)
-            ? 'Delete an ACTIVE order?'
+            ? 'Delete an active order?'
             : 'Delete order?'
         }
         body={
           confirmingDelete
             ? confirmingDelete.status && !isTerminal(confirmingDelete.status)
-              ? `${confirmingDelete.customerName}'s order is still “${statusLabel(confirmingDelete.status)}”. It has not been delivered or picked up. Deleting it permanently removes the record and cannot be undone.`
-              : `${confirmingDelete.customerName}'s order record will be permanently removed. This cannot be undone.`
+              ? `${confirmingDelete.customerName}'s order is still marked "${statusLabel(confirmingDelete.status)}" and has not been delivered or picked up. Deleting it removes the record. This can't be undone.`
+              : `${confirmingDelete.customerName}'s order will be removed. This can't be undone.`
             : undefined
         }
         confirmLabel="Delete"

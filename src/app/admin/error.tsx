@@ -26,19 +26,19 @@ export default function AdminError({
               Session expired
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              Your admin session is no longer valid. Please sign in again to continue.
+              Log in again to continue.
             </p>
             <Link href="/admin-login" className="admin-btn admin-btn--primary" style={{ textDecoration: 'none' }}>
-              Go to login
+              Log in
             </Link>
           </>
         ) : (
           <>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 400, marginBottom: '0.75rem', color: 'var(--clr-ink)' }}>
-              Something went wrong
+              Could not load this page
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              An unexpected error occurred while loading this page. Your data is safe. Try again, and if the problem persists, refresh the browser.
+              Anything you saved is still there. Try again, and if that doesn&apos;t work, reload the page.
               {error.digest && (
                 <span style={{ display: 'block', marginTop: '0.5rem', fontSize: '0.7rem', color: 'rgba(0,0,0,0.35)' }}>
                   Error reference: {error.digest}

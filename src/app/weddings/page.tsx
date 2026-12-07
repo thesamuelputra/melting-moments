@@ -6,13 +6,13 @@ import { AREA_SERVED, BUSINESS_ID, JsonLd, SITE, breadcrumbList } from '@/lib/se
 
 export const metadata: Metadata = {
   title: 'Wedding Catering',
-  description: 'Wedding catering by Chef Paul Silletta. A menu built around your day, cooked from scratch in Victoria, BC.',
+  description: 'Wedding catering in Victoria, BC. Chef Paul Silletta plans the menu with you and holds a private tasting. On the day, his team cooks and serves the meal.',
   openGraph: {
     url: '/weddings',
     siteName: 'Melting Moments Catering',
     locale: 'en_CA',
     type: 'website',
-    description: 'Wedding catering by Chef Paul Silletta, made for your day.',
+    description: 'Wedding catering in Victoria, BC, by Chef Paul Silletta.',
     images: [{ url: '/og/og-weddings.jpg', width: 1200, height: 630, alt: 'Plated wedding entrée by Melting Moments Catering' }],
   },
 };
@@ -25,7 +25,7 @@ const weddingService = {
   name: 'Wedding Catering',
   serviceType: 'Wedding catering',
   description:
-    'Wedding catering by Chef Paul Silletta. A menu built around your day, cooked from scratch in Victoria, BC.',
+    'Wedding catering in Victoria, BC. Chef Paul Silletta plans the menu with you and holds a private tasting. On the day, his team cooks and serves the meal.',
   url: `${SITE.url}/weddings`,
   provider: { '@id': BUSINESS_ID },
   areaServed: AREA_SERVED,
@@ -34,17 +34,17 @@ const weddingService = {
 export default async function Weddings() {
   const cms = await getCmsContent();
 
-  const subtitle = cms('weddings_header_subtitle', 'Information');
+  const subtitle = cms('weddings_header_subtitle', 'Catering');
   const title = cms('weddings_header_title', 'Weddings');
-  const heading = cms('weddings_heading', 'A Menu Made for Your Day');
-  const body1 = cms('weddings_body_1', 'Your wedding deserves more than a set menu. With 17 years behind him, Chef Paul sits down with you and builds the food around your day and the people at it.');
-  const body2 = cms('weddings_body_2', 'From an intimate ceremony on Vancouver Island to a reception for 300, we look after every detail, from the first canapé through to the last dessert course.');
-  const ctaButton = cms('weddings_cta_button', 'Start Planning');
-  const processHeading = cms('weddings_process_heading', 'From Vision to Celebration');
+  const heading = cms('weddings_heading', 'Wedding catering');
+  const body1 = cms('weddings_body_1', 'Chef Paul writes a new menu for each wedding.');
+  const body2 = cms('weddings_body_2', 'We cater weddings of up to 300 guests in Greater Victoria and up-Island.');
+  const ctaButton = cms('weddings_cta_button', 'Get a quote');
+  const processHeading = cms('weddings_process_heading', 'How it works');
   const steps = [
-    { step: '01', title: cms('weddings_step1_title', 'Consultation'), desc: cms('weddings_step1_desc', 'We discuss your vision, dietary needs, venue logistics, and budget to craft a personalized proposal.') },
-    { step: '02', title: cms('weddings_step2_title', 'Private Tasting'), desc: cms('weddings_step2_desc', 'You and your partner experience the proposed menu firsthand with Chef Paul for final refinements.') },
-    { step: '03', title: cms('weddings_step3_title', 'Your Day'), desc: cms('weddings_step3_desc', 'Our team arrives hours early and sets everything up quietly. You focus on the celebration. We handle everything else.') },
+    { step: '1', title: cms('weddings_step1_title', 'Consultation'), desc: cms('weddings_step1_desc', 'We talk through the menu, dietary needs, the venue and your budget, then send you a written proposal.') },
+    { step: '2', title: cms('weddings_step2_title', 'Tasting'), desc: cms('weddings_step2_desc', 'Once you approve the proposal, you and your partner taste the menu with Chef Paul and settle any changes.') },
+    { step: '3', title: cms('weddings_step3_title', 'The wedding day'), desc: cms('weddings_step3_desc', 'Our team arrives hours before your guests to set up, then cooks and serves the meal.') },
   ];
 
   return (
@@ -78,7 +78,7 @@ export default async function Weddings() {
         {/* Process section */}
         <section className="haus-block-container" style={{ marginTop: 'clamp(2rem, 4vw, 4rem)' }}>
           <div className="container">
-            <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2rem' }}>The Process</div>
+            <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2rem' }}>Booking</div>
             <h2 className="noire-serif" style={{ color: 'var(--clr-oat)', marginBottom: '4rem' }}>{processHeading}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '3rem' }}>
               {steps.map(item => (

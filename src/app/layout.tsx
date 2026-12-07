@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     // Pages set just their unique phrase (e.g. 'Wedding Catering'); the
     // template appends the brand + geo suffix. Guido's routes opt out with
     // `title: { absolute: ... }` to carry their own brand.
-    template: '%s | Melting Moments Catering Victoria BC',
+    template: '%s | Melting Moments Catering, Victoria BC',
   },
   description: SITE.description,
   metadataBase: new URL(SITE.url),
@@ -81,7 +81,7 @@ export default async function RootLayout({
   ].filter((url): url is string => Boolean(url));
   const business = catererNode({
     sameAs,
-    hoursNote: settings['business_hours_note'] || 'Consultations & tastings by appointment',
+    hoursNote: settings['business_hours_note'] || 'Consultations and tastings by appointment',
   });
 
   return (

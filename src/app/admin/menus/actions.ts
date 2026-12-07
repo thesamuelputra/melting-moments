@@ -68,7 +68,7 @@ function normalizeItemInput(
   // would make that category impossible to reorder later.
   if (category.includes(',')) return { ok: false, message: 'Category names cannot contain commas' };
   if (input.price !== null && (!Number.isFinite(input.price) || input.price < 0)) {
-    return { ok: false, message: 'Price must be a non-negative number' };
+    return { ok: false, message: 'Price must be 0 or more' };
   }
   return {
     ok: true,
@@ -108,14 +108,14 @@ export async function addMenuItem(input: MenuItemInput): Promise<ActionResult> {
     invalidateMenus();
     return { success: true, id: id as string };
   } catch (error) {
-    return failureFrom(error, 'Failed to add the menu item');
+    return failureFrom(error, 'Could not add the menu item. Try again.');
   }
 }
 
 export async function updateMenuItem(id: string, input: MenuItemInput): Promise<ActionResult> {
   const denied = await ensureAdmin();
   if (denied) return denied;
-  if (!id) return { success: false, error: 'invalid', message: 'Item id is required' };
+  if (!id) return { success: false, error: 'invalid', message: 'Item ID is required' };
 
   const parsed = normalizeItemInput(input);
   if (!parsed.ok) return { success: false, error: 'invalid', message: parsed.message };
@@ -137,7 +137,7 @@ export async function updateMenuItem(id: string, input: MenuItemInput): Promise<
     invalidateMenus();
     return { success: true };
   } catch (error) {
-    return failureFrom(error, 'Failed to save the menu item');
+    return failureFrom(error, 'Could not save the menu item. Try again.');
   }
 }
 
@@ -149,7 +149,7 @@ export async function setMenuItemFlag(
 ): Promise<ActionResult> {
   const denied = await ensureAdmin();
   if (denied) return denied;
-  if (!id) return { success: false, error: 'invalid', message: 'Item id is required' };
+  if (!id) return { success: false, error: 'invalid', message: 'Item ID is required' };
 
   try {
     await fetchMutation(api.menuItems.update, {
@@ -160,14 +160,14 @@ export async function setMenuItemFlag(
     invalidateMenus();
     return { success: true };
   } catch (error) {
-    return failureFrom(error, 'Failed to update the item');
+    return failureFrom(error, 'Could not save the change. Try again.');
   }
 }
 
 export async function deleteMenuItem(id: string): Promise<ActionResult> {
   const denied = await ensureAdmin();
   if (denied) return denied;
-  if (!id) return { success: false, error: 'invalid', message: 'Item id is required' };
+  if (!id) return { success: false, error: 'invalid', message: 'Item ID is required' };
 
   try {
     await fetchMutation(api.menuItems.remove, {
@@ -177,7 +177,7 @@ export async function deleteMenuItem(id: string): Promise<ActionResult> {
     invalidateMenus();
     return { success: true };
   } catch (error) {
-    return failureFrom(error, 'Failed to delete the item');
+    return failureFrom(error, 'Could not delete the item. Try again.');
   }
 }
 
@@ -220,7 +220,7 @@ export async function bulkDeleteMenuItems(ids: string[]): Promise<BulkDeleteResu
   return {
     success: false,
     error: 'failed',
-    message: `Failed to delete ${failedIds.length} of ${unique.length} item${unique.length === 1 ? '' : 's'}`,
+    message: `Could not delete ${failedIds.length} of ${unique.length} item${unique.length === 1 ? '' : 's'}`,
     failedIds,
   };
 }
@@ -245,7 +245,7 @@ export async function reorderMenuItems(category: string, ids: string[]): Promise
     invalidateMenus();
     return { success: true };
   } catch (error) {
-    return failureFrom(error, 'Could not save the new order');
+    return failureFrom(error, 'Could not save the new order. Try again.');
   }
 }
 
@@ -278,6 +278,6 @@ export async function saveCategoryOrder(categories: string[]): Promise<ActionRes
     invalidateMenus();
     return { success: true };
   } catch (error) {
-    return failureFrom(error, 'Could not save the category order');
+    return failureFrom(error, 'Could not save the category order. Try again.');
   }
 }

@@ -74,7 +74,7 @@ export async function createFaq(data: {
     invalidateFaqCaches();
     return { success: true, id: id as string, seeded };
   } catch {
-    return failed('Could not save the FAQ');
+    return failed('Could not add the FAQ. Try again.');
   }
 }
 
@@ -99,7 +99,7 @@ export async function seedStarterFaqs(): Promise<
     invalidateFaqCaches();
     return { success: true, count };
   } catch {
-    return failed('Could not import the starter FAQs');
+    return failed('Could not import the starter FAQs. Nothing was changed. Try again.');
   }
 }
 
@@ -153,7 +153,7 @@ export async function updateFaq(
     invalidateFaqCaches();
     return { success: true };
   } catch {
-    return failed('Could not update the FAQ');
+    return failed('Could not save the FAQ. Try again.');
   }
 }
 
@@ -169,7 +169,7 @@ export async function deleteFaq(id: string): Promise<ActionResult> {
     invalidateFaqCaches();
     return { success: true };
   } catch {
-    return failed('Could not delete the FAQ');
+    return failed('Could not delete the FAQ. Try again.');
   }
 }
 
@@ -188,6 +188,6 @@ export async function reorderFaqs(ids: string[]): Promise<ActionResult> {
     invalidateFaqCaches();
     return { success: true };
   } catch {
-    return failed('Could not save the new order');
+    return failed('Could not save the new order. Try again.');
   }
 }

@@ -59,7 +59,7 @@ export function validateSettingsEntries(entries: Record<string, string>): Record
       }
     } else if (URL_KEYS.includes(key)) {
       if (value !== '' && !isHttpsUrl(value)) {
-        errors[key] = 'Must be a full https:// URL';
+        errors[key] = 'Enter a full address starting with https://';
       }
     } else if (key === 'emailOnNewInquiry') {
       if (value !== 'true' && value !== 'false') errors[key] = 'Invalid value';
