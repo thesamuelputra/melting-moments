@@ -89,7 +89,9 @@ export async function login(formData: FormData) {
   if (!rateCheck.blocked) rateCheck = checkRateLimit(GLOBAL_KEY, GLOBAL_MAX_ATTEMPTS);
   if (rateCheck.blocked) {
     console.warn(`[Auth] Rate-limited login attempt blocked. Retry after ${rateCheck.retryAfterSeconds}s`);
-    return { error: `Too many attempts. Try again in ${rateCheck.retryAfterSeconds} seconds.` };
+    const seconds = rateCheck.retryAfterSeconds ?? 0;
+    const wait = seconds > 60 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} second${seconds === 1 ? '' : 's'}`;
+    return { error: `Too many failed attempts. Try again in ${wait}.` };
   }
 
   const password = formData.get('password');
@@ -113,7 +115,7 @@ export async function login(formData: FormData) {
 
   recordFailedAttempt(key);
   recordFailedAttempt(GLOBAL_KEY);
-  return { error: 'Invalid password' };
+  return { error: 'Wrong password. Try again.' };
 }
 
 export async function logout() {

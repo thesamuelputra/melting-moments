@@ -12,6 +12,7 @@ const FROM_ADDRESS = process.env.RESEND_FROM || 'onboarding@resend.dev';
 const clean = (s: string) => s.replace(/[\r\n\t]+/g, ' ').slice(0, 120);
 
 import { escapeHtml, isValidEmail } from '@/lib/sanitize';
+import { eventTypeLabel, guestCountLabel } from '@/lib/inquiry-options';
 import { SITE } from '@/lib/seo';
 
 export async function POST(request: Request) {
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     // Spam protection honeypot
     if (body.website) {
        console.log('[Contact API] Honeypot triggered, rejecting silently.');
-       return NextResponse.json({ success: true, message: 'Inquiry received successfully.' });
+       return NextResponse.json({ success: true, message: 'Inquiry received' });
     }
 
     // Authoritative rate limit, backed by Convex. The in-memory limiter in
@@ -91,12 +92,14 @@ export async function POST(request: Request) {
         console.error('[Contact API] Could not load notification settings, defaulting to notify:', settingsError);
       }
 
+      const eventTypeText = eventTypeLabel(eventType);
+
       // Escape all user input for HTML context
       const eName = escapeHtml(name);
       const eEmail = escapeHtml(email);
       const ePhone = escapeHtml(phone);
-      const eEventType = escapeHtml(eventType);
-      const eGuestCount = escapeHtml(guestCount);
+      const eEventType = escapeHtml(eventTypeText);
+      const eGuestCount = escapeHtml(guestCountLabel(guestCount));
       const eDate = escapeHtml(date);
       const eVenue = escapeHtml(venue);
       const eDetails = escapeHtml(details);
@@ -109,19 +112,19 @@ export async function POST(request: Request) {
             from: `Melting Moments Catering <${FROM_ADDRESS}>`,
             to: process.env.OWNER_EMAIL || SITE.email,
             replyTo: email,
-            subject: `New Catering Inquiry: ${clean(eventType)} from ${clean(name)}`,
+            subject: `New inquiry from ${clean(name)}: ${clean(eventTypeText)}`,
             html: `
-              <h2>New Booking Inquiry</h2>
+              <h2>New inquiry</h2>
               <p><strong>Name:</strong> ${eName}</p>
               <p><strong>Email:</strong> ${eEmail}</p>
-              <p><strong>Phone:</strong> ${ePhone || 'N/A'}</p>
-              <p><strong>Event Type:</strong> ${eEventType}</p>
-              <p><strong>Guest Count:</strong> ${eGuestCount || 'N/A'}</p>
-              <p><strong>Date:</strong> ${eDate || 'N/A'}</p>
-              <p><strong>Venue:</strong> ${eVenue || 'N/A'}</p>
-              <p><strong>Details:</strong> ${eDetails || 'N/A'}</p>
+              <p><strong>Phone:</strong> ${ePhone || 'Not given'}</p>
+              <p><strong>Event type:</strong> ${eEventType}</p>
+              <p><strong>Guests:</strong> ${eGuestCount || 'Not given'}</p>
+              <p><strong>Date:</strong> ${eDate || 'Not given'}</p>
+              <p><strong>Venue:</strong> ${eVenue || 'Not given'}</p>
+              <p><strong>Notes:</strong> ${eDetails || 'Not given'}</p>
               <br/>
-              <p><a href="https://meltingmoments.ca/admin">View in Admin Dashboard</a></p>
+              <p><a href="https://meltingmoments.ca/admin">Open the admin</a></p>
             `
           });
 
@@ -140,28 +143,28 @@ export async function POST(request: Request) {
         const { error: confirmationEmailError } = await resend!.emails.send({
           from: `Melting Moments Catering <${FROM_ADDRESS}>`,
           to: email,
-          subject: 'Melting Moments Catering: Thank you for your inquiry',
+          subject: 'Your inquiry to Melting Moments Catering',
           html: `
             <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; color: #070707;">
               <div style="text-align: center; padding: 3rem 2rem; border-bottom: 1px solid #eee;">
                 <h1 style="font-size: 1.8rem; font-weight: 400; margin: 0;">Melting Moments</h1>
-                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.5; margin-top: 0.5rem;">Catering Victoria BC</p>
+                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.5; margin-top: 0.5rem;">Catering, Victoria BC</p>
               </div>
               <div style="padding: 2rem;">
                 <p style="font-size: 1rem; line-height: 1.6;">Dear ${eName},</p>
-                <p style="font-size: 1rem; line-height: 1.6;">Thank you for your interest in Melting Moments Catering. We have received your inquiry. Chef Paul will personally reply within one business day.</p>
+                <p style="font-size: 1rem; line-height: 1.6;">Thank you for contacting Melting Moments Catering. Chef Paul will reply within one business day.</p>
                 <div style="background: #F7F6F0; padding: 1.5rem; margin: 1.5rem 0; border-left: 3px solid #070707;">
-                  <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5;">Your Inquiry Summary</p>
-                  <p style="margin: 0.25rem 0;"><strong>Event:</strong> ${eEventType}</p>
-                  <p style="margin: 0.25rem 0;"><strong>Guests:</strong> ${eGuestCount || 'TBD'}</p>
-                  <p style="margin: 0.25rem 0;"><strong>Date:</strong> ${eDate || 'TBD'}</p>
+                  <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5;">Your inquiry</p>
+                  <p style="margin: 0.25rem 0;"><strong>Type:</strong> ${eEventType}</p>
+                  <p style="margin: 0.25rem 0;"><strong>Guests:</strong> ${eGuestCount || 'Not given'}</p>
+                  <p style="margin: 0.25rem 0;"><strong>Date:</strong> ${eDate || 'Not given'}</p>
                   ${eVenue ? `<p style="margin: 0.25rem 0;"><strong>Venue:</strong> ${eVenue}</p>` : ''}
                 </div>
-                <p style="font-size: 0.9rem; line-height: 1.6; opacity: 0.8;">In the meantime, feel free to explore our <a href="https://meltingmoments.ca/menus" style="color: #070707;">full menus</a> or call us directly at <a href="${SITE.phoneHref}" style="color: #070707;">${SITE.phoneDisplay}</a>.</p>
+                <p style="font-size: 0.9rem; line-height: 1.6; opacity: 0.8;">You can see our <a href="https://meltingmoments.ca/menus" style="color: #070707;">sample menus</a> on the website, or call us at <a href="${SITE.phoneHref}" style="color: #070707;">${SITE.phoneDisplay}</a>.</p>
                 <p style="font-size: 1rem; line-height: 1.6; margin-top: 1.5rem;">Warm regards,<br/>Chef Paul Silletta<br/><span style="opacity: 0.5; font-size: 0.85rem;">Melting Moments Catering</span></p>
               </div>
               <div style="text-align: center; padding: 1.5rem 2rem; border-top: 1px solid #eee; font-size: 0.7rem; opacity: 0.4;">
-                ${SITE.addressFull} · ${SITE.phoneDisplay}
+                ${SITE.addressFull}<br/>${SITE.phoneDisplay}
               </div>
             </div>
           `
@@ -179,7 +182,7 @@ export async function POST(request: Request) {
 
     console.log(`[Contact API] Inquiry received for ${eventType} (${name.charAt(0)}***).`);
     
-    return NextResponse.json({ success: true, message: 'Inquiry received successfully.' });
+    return NextResponse.json({ success: true, message: 'Inquiry received' });
   } catch (error) {
     console.error('[Contact API] Error processing request:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

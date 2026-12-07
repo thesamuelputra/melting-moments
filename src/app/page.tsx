@@ -6,8 +6,8 @@ import { getCmsContent, getTestimonials } from '@/lib/cms';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Melting Moments & Guido's Gourmet | Catering, Victoria BC",
-  description: 'Bespoke catering and homemade Italian ready-made meals by Chef Paul Silletta in Victoria, BC. Weddings, events, and meal delivery.',
+  title: "Melting Moments Catering & Guido's Gourmet, Victoria BC",
+  description: "Catering for weddings and events, and ready-made Italian meals with delivery, from Chef Paul Silletta's kitchen in Victoria, BC.",
 };
 
 /* The Melting Moments florette, the eight teardrop petals of the divider
@@ -17,8 +17,8 @@ const FLORETTE_PETAL = 'M0 -0.35C-0.45 -1.35 -0.95 -2.6 -0.95 -3.4A0.95 0.95 0 0
 const FLORETTE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
 const SERVICES = [
-  { href: '/weddings', name: 'Weddings', line: 'Bespoke menus and full-service catering for your day.' },
-  { href: '/events', name: 'Events', line: 'Corporate functions, private celebrations and dinners on the water, fully staffed.' },
+  { href: '/weddings', name: 'Weddings', line: 'Catering for weddings in Greater Victoria and up-Island. Chef Paul plans the menu with you.' },
+  { href: '/events', name: 'Events', line: 'Catering for corporate functions, private parties and dinners aboard yachts.' },
 ];
 
 export default async function Home() {
@@ -28,9 +28,9 @@ export default async function Home() {
   ]);
   const reviews = rawReviews.slice(0, 2);
 
-  const ctaHeading = cms('home_cta_heading', 'Whatever the occasion, we make it count.');
-  const ctaBody = cms('home_cta_body', 'From a 200-guest wedding to Tuesday night dinner.');
-  const ctaButton = cms('home_cta_button', 'Get a Quote');
+  const ctaHeading = cms('home_cta_heading', 'Getting a quote');
+  const ctaBody = cms('home_cta_body', 'Tell us the date, the number of guests and where the event will be.');
+  const ctaButton = cms('home_cta_button', 'Get a quote');
 
   return (
     <div>
@@ -38,7 +38,7 @@ export default async function Home() {
           HERO: Split brand names with vertical separator
           ================================================ */}
       <header className="hero-dark" style={{ width: '100%', minHeight: '100dvh', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <Image src="/hero-main.webp" alt="Editorial Italian cuisine plating" fill sizes="100vw" style={{ objectFit: 'cover' }} priority />
+        <Image src="/hero-main.webp" alt="Sliced beef with mashed potatoes, red wine jus and rosemary" fill sizes="100vw" style={{ objectFit: 'cover' }} priority />
 
         {/* Gradient overlay */}
         <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.55) 100%)' }}></div>
@@ -77,26 +77,25 @@ export default async function Home() {
             </Link>
           </div>
           <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: 'var(--text-body)', maxWidth: '46ch', margin: '2.5rem auto 0 auto', lineHeight: 1.6 }}>
-            Both from Chef Paul Silletta&apos;s kitchen in Victoria, BC.
+            Chef Paul Silletta runs both from his kitchen in Esquimalt.
           </p>
           <Link href="/contact" className="btn-bone" style={{ marginTop: '2rem' }}>
-            Get a Quote
+            Get a quote
           </Link>
         </div>
       </header>
 
       {/* ================================================
-          WHAT WE CATER
+          CATERING
           ================================================ */}
       <section id="cater" className="container" style={{ paddingTop: 'clamp(4rem, 8vw, 8rem)', paddingBottom: 'clamp(4rem, 8vw, 7rem)', scrollMarginTop: 'calc(var(--banner-height) + var(--nav-height))' }}>
-        <div className="menu-index" style={{ marginBottom: '2rem' }}>What We Cater</div>
+        <div className="menu-index" style={{ marginBottom: '2rem' }}>Catering</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '2.5rem 3rem', borderTop: '1px solid rgba(0,0,0,0.12)', paddingTop: '3rem' }}>
-          {SERVICES.map((s, i) => (
+          {SERVICES.map((s) => (
             <Link key={s.href} href={s.href} className="service-link" style={{ textDecoration: 'none', color: 'var(--clr-ink)', display: 'block' }}>
-              <div className="menu-index" style={{ opacity: 0.4, marginBottom: '0.75rem' }}>{String(i + 1).padStart(2, '0')}</div>
               <h3 className="noire-serif" style={{ fontSize: 'var(--text-secondary)', marginBottom: '0.6rem' }}>{s.name}</h3>
               <p style={{ fontSize: '0.95rem', opacity: 0.65, lineHeight: 1.55, maxWidth: '30ch' }}>{s.line}</p>
-              <span style={{ display: 'inline-block', marginTop: '1rem', fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', borderBottom: '1px solid currentColor', paddingBottom: '2px' }}>Explore →</span>
+              <span style={{ display: 'inline-block', marginTop: '1rem', fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', borderBottom: '1px solid currentColor', paddingBottom: '2px' }}>Read more →</span>
             </Link>
           ))}
         </div>
@@ -108,7 +107,7 @@ export default async function Home() {
       {reviews.length > 0 && (
         <section className="haus-block-container">
           <div className="container">
-            <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2.5rem' }}>Kind Words</div>
+            <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2.5rem' }}>Reviews</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem' }}>
               {reviews.map((rev, i) => (
                 <div key={i}>
@@ -121,9 +120,6 @@ export default async function Home() {
                 </div>
               ))}
             </div>
-            <p style={{ marginTop: '3rem', fontSize: '0.78rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>
-              Chef Paul Silletta · 17 years · Vancouver Island
-            </p>
           </div>
         </section>
       )}
@@ -133,7 +129,7 @@ export default async function Home() {
           ================================================ */}
       <section className="haus-block-container" style={{ marginTop: 'clamp(0rem, 2vw, 2rem)' }}>
         <div className="container" style={{ textAlign: 'center', maxWidth: '800px' }}>
-          <div className="menu-index" style={{ marginBottom: '2rem', color: 'rgba(255,255,255,0.5)' }}>Get Started</div>
+          <div className="menu-index" style={{ marginBottom: '2rem', color: 'rgba(255,255,255,0.5)' }}>Weddings and events</div>
           <h2 className="noire-serif" style={{ color: 'white', marginBottom: '1.5rem' }}>
             {ctaHeading}
           </h2>
@@ -141,7 +137,7 @@ export default async function Home() {
             {ctaBody}
           </p>
           <p style={{ fontSize: '0.8rem', opacity: 0.45, color: 'white', margin: '0 auto 2.5rem auto' }}>
-            Chef Paul personally replies within one business day.
+            Chef Paul replies within one business day.
           </p>
           <Link href="/contact" className="btn-outline btn-outline--inverse">{ctaButton}</Link>
         </div>

@@ -106,16 +106,16 @@ const cateringItems = [
 
 const guidosItems = [
   { href: '/guidos', label: 'Menu' },
-  { href: '/guidos#stockists', label: 'Where to Buy' },
+  { href: '/guidos#stockists', label: 'Where to buy' },
   { href: '/guidos/order', label: 'Order' },
 ];
 
 const aboutItems = [
-  { href: '/about', label: 'About Us' },
+  { href: '/about', label: 'About us' },
   { href: '/chef-paul', label: 'Chef Paul' },
   { href: '/testimonials', label: 'Testimonials' },
   { href: '/faq', label: 'FAQ' },
-  { href: '/service-area', label: 'Service Area' },
+  { href: '/service-area', label: 'Service area' },
 ];
 
 export default function GlobalNav() {
@@ -265,8 +265,8 @@ export default function GlobalNav() {
   // visibility:hidden removes the invisible nav's controls from the tab order (it still animates)
   const navVisibility = visible ? 'visible' as const : 'hidden' as const;
 
-  // Context-aware CTA: "Get a Quote" for catering, "Order Now" for Guido's
-  const ctaLabel = isGuidosPage ? 'Order Now' : 'Get a Quote';
+  // The button reads "Order" on Guido's pages and "Get a quote" everywhere else
+  const ctaLabel = isGuidosPage ? 'Order' : 'Get a quote';
   const ctaHref = isGuidosPage ? '/guidos/order' : '/contact';
 
   const topLinkStyle = (isActive: boolean) => ({

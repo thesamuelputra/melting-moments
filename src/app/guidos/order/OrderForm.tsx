@@ -91,13 +91,13 @@ export default function OrderForm() {
         body: JSON.stringify(formData),
       });
       if (res.status === 429) {
-        setError(`We've received a lot of requests just now. Please wait a minute, or call us at ${SITE.phoneDisplay}.`);
+        setError(`This form has been sent too many times from your connection. Please wait a minute and try again, or call us at ${SITE.phoneDisplay}.`);
         return;
       }
       if (!res.ok) throw new Error('Failed to submit');
       setSubmitted(true);
     } catch {
-      setError(`We were unable to send your order request. Please try again, or call us directly at ${SITE.phoneDisplay}.`);
+      setError(`Your order wasn't sent. Please try again, or call us at ${SITE.phoneDisplay}.`);
     } finally {
       setSubmitting(false);
     }
@@ -108,12 +108,12 @@ export default function OrderForm() {
     // facts column, so the confirmation does not sit in a tall empty box.
     <div style={{ alignSelf: 'start', backgroundColor: 'white', padding: 'clamp(2rem, 5vw, 4rem)', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 20px 40px rgba(0,0,0,0.02)', animation: 'fadeIn 0.5s ease forwards' }}>
       {!submitted ? (
-        <form onSubmit={handleSubmit} aria-label="Order request">
+        <form onSubmit={handleSubmit} aria-label="Order form">
           {/* Honeypot */}
           <input type="text" name="website" value={formData.website} onChange={setField('website')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
           <p style={{ fontSize: '0.78rem', opacity: 0.55, lineHeight: 1.6, marginBottom: '2rem' }}>
-            No online payment. We confirm your total before anything is charged.
+            There is no online payment. Nothing is charged until Chef Paul has confirmed your total.
           </p>
 
           <label style={{ display: 'block', marginBottom: '1.5rem' }}>
@@ -209,16 +209,16 @@ export default function OrderForm() {
           )}
 
           <button type="submit" className="btn-solid" style={{ width: '100%', marginTop: '2rem', opacity: submitting ? 0.7 : 1, cursor: submitting ? 'wait' : 'pointer' }} disabled={submitting}>
-            {submitting ? 'Sending…' : 'Send order request'}
+            {submitting ? 'Sending…' : 'Send order'}
           </button>
         </form>
       ) : (
         <div style={{ animation: 'fadeIn 0.8s ease forwards', textAlign: 'center', padding: '4rem 0' }}>
-          <h2 ref={successHeadingRef} tabIndex={-1} className="noire-serif" style={{ marginBottom: '1rem', outline: 'none' }}>Request received</h2>
+          <h2 ref={successHeadingRef} tabIndex={-1} className="noire-serif" style={{ marginBottom: '1rem', outline: 'none' }}>Order received</h2>
           <p style={{ opacity: 0.7, maxWidth: '36ch', margin: '0 auto', marginBottom: '0.5rem', textWrap: 'balance' }}>
             Thank you, {formData.name.trim().split(/\s+/)[0] || 'there'}. Chef Paul will confirm your items, total and pickup or delivery within 24 hours.
           </p>
-          <p style={{ opacity: 0.5, fontSize: '0.8rem' }}>We will be in touch at {formData.email}.</p>
+          <p style={{ opacity: 0.5, fontSize: '0.8rem' }}>We&apos;ll be in touch at {formData.email}.</p>
           <Link href="/guidos" className="btn-outline" style={{ marginTop: '2rem' }}>Back to the menu</Link>
         </div>
       )}

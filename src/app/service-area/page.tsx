@@ -3,7 +3,7 @@ import { AREA_SERVED, GUIDOS_DELIVERY_FEE, JsonLd, SITE, breadcrumbList } from '
 
 export const metadata: Metadata = {
   title: 'Service Area',
-  description: 'Melting Moments serves the Greater Victoria area including Langford, Colwood, Oak Bay, Saanich, and is available up-island to Nanaimo.',
+  description: 'Melting Moments caters across Greater Victoria, including Langford, Colwood, Oak Bay and Saanich, and travels up-Island to Nanaimo for weddings and larger events.',
 };
 
 export const revalidate = 300;
@@ -27,21 +27,20 @@ export default function ServiceArea() {
         <JsonLd data={areaServedList} />
         <JsonLd data={breadcrumbList([{ name: 'Home', path: '/' }, { name: 'Service Area', path: '/service-area' }])} />
         <header className="container" style={{ paddingTop: "calc(80px + 3vw)", paddingBottom: "clamp(4rem, 10vw, 8rem)" }}>
-            <div className="menu-index" style={{ marginBottom: "2rem" }}>Where We Serve</div>
-            <h1 className="haus-display" style={{ textTransform: "uppercase" }}>Service Area</h1>
+            <div className="menu-index" style={{ marginBottom: "2rem" }}>Catering and delivery</div>
+            <h1 className="haus-display" style={{ textTransform: "uppercase" }}>Service area</h1>
             <div className="spacer-large">
                 <div className="noire-divider"></div>
             </div>
 
             <div style={{ maxWidth: '760px', margin: '3rem auto 0 auto', textAlign: 'center' }}>
-               <h2 className="noire-serif" style={{ marginBottom: '1.5rem' }}>Victoria &amp; Beyond</h2>
+               <h2 className="noire-serif" style={{ marginBottom: '1.5rem' }}>Based in Esquimalt</h2>
                <p style={{ fontSize: "var(--text-body)", opacity: 0.8, maxWidth: '60ch', margin: '0 auto 1.5rem auto' }}>
-                   Based in Esquimalt, we cater across Greater Victoria, from intimate dinners to weddings and large events. Wherever you are on the south Island, there&apos;s a good chance we already know the room.
+                   We cater weddings and events across Greater Victoria.
                </p>
             </div>
 
-            {/* The page eyebrow already says "Where We Serve", so this grid
-                carries a distinct micro-label. */}
+            {/* The communities named here match SERVICE_COMMUNITIES in src/lib/seo.ts */}
             <div style={{ maxWidth: '880px', margin: 'clamp(3rem, 6vw, 5rem) auto 0', textAlign: 'center' }}>
                <div className="menu-index" style={{ marginBottom: '2rem' }}>Greater Victoria</div>
                <ul
@@ -92,22 +91,22 @@ export default function ServiceArea() {
               }}
             >
                <div>
-                 <p className="menu-index" style={{ marginBottom: '1rem' }}>Weddings &amp; Large Events</p>
+                 <p className="menu-index" style={{ marginBottom: '1rem' }}>Weddings and large events</p>
                  <p style={{ fontSize: 'var(--text-body)', opacity: 0.8, maxWidth: '38ch' }}>
-                   For weddings and larger celebrations, Chef Paul and his team travel further up-Island: the Cowichan Valley, Nanaimo and beyond. Tell us where you&apos;re headed and we&apos;ll talk it through.
+                   For weddings and larger events, Chef Paul and his team also travel up-Island, to the Cowichan Valley, Nanaimo and further. Tell us where the event is when you ask for a quote.
                  </p>
                </div>
                <div>
-                 <p className="menu-index" style={{ marginBottom: '1rem' }}>Guido&apos;s Delivery</p>
+                 <p className="menu-index" style={{ marginBottom: '1rem' }}>Guido&apos;s Gourmet delivery</p>
                  <p style={{ fontSize: 'var(--text-body)', opacity: 0.8, maxWidth: '38ch' }}>
-                   Guido&apos;s Gourmet ready-made meals deliver across Victoria for a flat rate of {GUIDOS_DELIVERY_FEE}. Pickup is also available by appointment from our Esquimalt kitchen.
+                   Guido&apos;s Gourmet meals are delivered anywhere in Greater Victoria for a flat {GUIDOS_DELIVERY_FEE}. Pickup is by appointment at our Esquimalt kitchen.
                  </p>
                </div>
             </div>
 
             <div style={{ textAlign: 'center', marginTop: 'clamp(3rem, 6vw, 5rem)' }}>
                <div style={{ padding: '2rem', border: '1px solid var(--clr-ink)', display: 'inline-block' }}>
-                 <p className="menu-index">Base Location</p>
+                 <p className="menu-index">Kitchen</p>
                  <p style={{ fontWeight: 600, marginTop: '0.5rem' }}>614 Grenville Ave, Esquimalt</p>
                  <p style={{ opacity: 0.6, marginTop: '0.25rem', fontSize: 'var(--text-micro)' }}>Victoria, British Columbia</p>
                </div>

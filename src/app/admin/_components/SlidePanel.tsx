@@ -77,8 +77,9 @@ export default function SlidePanel({ open, title, onClose, footer, children, dir
       <ConfirmDialog
         open={confirmingClose}
         title="Discard changes?"
-        body="You have unsaved changes. If you close this panel now, your edits will be lost."
+        body="If you close this panel, your changes will be lost."
         confirmLabel="Discard"
+        cancelLabel="Keep editing"
         destructive
         onConfirm={() => {
           setConfirmingClose(false);

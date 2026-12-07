@@ -36,14 +36,14 @@ export async function saveSiteContent(entries: Record<string, string>): Promise<
     return { success: false, error: 'invalid', message: 'Nothing to publish' };
   }
   if (pairs.length > MAX_CONTENT_KEYS) {
-    return { success: false, error: 'invalid', message: 'Too many fields in one save' };
+    return { success: false, error: 'invalid', message: 'Too many changes to publish at once' };
   }
   for (const [key, value] of pairs) {
     if (key.trim() === '' || typeof value !== 'string') {
-      return { success: false, error: 'invalid', message: 'Malformed content payload' };
+      return { success: false, error: 'invalid', message: 'Could not publish. Reload the page and try again.' };
     }
     if (value.length > MAX_CONTENT_VALUE_LENGTH) {
-      return { success: false, error: 'invalid', message: `"${key}" is too long` };
+      return { success: false, error: 'invalid', message: `Could not publish. One of the fields you edited is longer than ${MAX_CONTENT_VALUE_LENGTH} characters. Shorten it and try again.` };
     }
   }
 
@@ -62,7 +62,7 @@ export async function saveSiteContent(entries: Record<string, string>): Promise<
     return { success: true };
   } catch (error) {
     console.error('Failed to save site content:', error);
-    return { success: false, error: 'failed', message: 'Could not save content' };
+    return { success: false, error: 'failed', message: 'Could not publish. Try again.' };
   }
 }
 
@@ -92,10 +92,10 @@ export async function saveBanner(data: BannerPayload): Promise<ActionResult> {
     return { success: false, error: 'invalid', message: BANNER_LINK_ERROR };
   }
   if (!isBannerStyle(data.style)) {
-    return { success: false, error: 'invalid', message: 'Unknown banner style' };
+    return { success: false, error: 'invalid', message: 'Could not save the banner style. Reload the page and try again.' };
   }
   if (!isBannerShowOn(data.showOn)) {
-    return { success: false, error: 'invalid', message: 'Unknown banner targeting' };
+    return { success: false, error: 'invalid', message: 'Could not save where the banner shows. Reload the page and try again.' };
   }
 
   try {
@@ -109,7 +109,7 @@ export async function saveBanner(data: BannerPayload): Promise<ActionResult> {
         { key: 'banner_show_on', value: data.showOn },
       ],
       activity: {
-        action: data.enabled ? 'Enabled announcement banner' : 'Disabled announcement banner',
+        action: data.enabled ? 'Updated banner (on)' : 'Updated banner (off)',
         section: 'Banner',
         details: text || undefined,
       },
@@ -122,6 +122,6 @@ export async function saveBanner(data: BannerPayload): Promise<ActionResult> {
     return { success: true };
   } catch (error) {
     console.error('Failed to save banner:', error);
-    return { success: false, error: 'failed', message: 'Could not save the banner' };
+    return { success: false, error: 'failed', message: 'Could not save the banner. Try again.' };
   }
 }

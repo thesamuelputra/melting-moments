@@ -6,7 +6,7 @@ How metadata, OpenGraph images, structured data, and crawler-facing routes work,
 
 The root layout (`src/app/layout.tsx`) declares the site-wide defaults:
 
-- **Title template.** The default title is `Melting Moments | Catering & Ready-Made Meals, Victoria BC`; the template is `%s | Melting Moments Catering Victoria BC`. Pages set only their unique phrase (`title: 'Wedding Catering'`) and the template appends the brand and geo suffix. Guido's Gourmet routes carry their own brand and opt out with `title: { absolute: "Guido's Gourmet | ..." }`.
+- **Title template.** The default title is `Melting Moments | Catering & Ready-Made Meals, Victoria BC`; the template is `%s | Melting Moments Catering, Victoria BC`. Pages set only their unique phrase (`title: 'Wedding Catering'`) and the template appends the brand and geo suffix. Guido's Gourmet routes carry their own brand and opt out with `title: { absolute: "Guido's Gourmet | ..." }`.
 - **Canonical strategy.** `metadataBase` is `https://meltingmoments.ca` (from `SITE.url`) and the root layout sets `alternates: { canonical: './' }`. A relative `'./'` resolves against each route's own path, so every page canonicalizes to itself from a single declaration, with no per-page canonical boilerplate. The same `'./'` is used for `openGraph.url`, so social shares of deep pages do not all collapse onto the homepage URL.
 - **Viewport.** `themeColor: '#070707'`, matching the dark brand background.
 - **Other defaults.** `twitter: { card: 'summary_large_image' }`, `openGraph.locale: 'en_CA'`, favicon set (32 and 16 pixel PNGs plus an Apple touch icon), and a default OG image (below).
@@ -25,14 +25,15 @@ The script uses sharp with `fit: 'cover'` and `position: 'attention'`, which cen
 
 | Source (`public/`) | Output (`public/og/`) | Used by |
 | --- | --- | --- |
-| `hero-main.webp` | `og-default.jpg` | Root layout default, `/contact`, `/catering`, and all `/guidos` routes |
+| `hero-main.webp` | `og-default.jpg` | Root layout default and `/contact` |
 | `catering_menu_hero.webp` | `og-menus.jpg` | `/menus` |
 | `wedding_entree.webp` | `og-weddings.jpg` | `/weddings` |
 | `private_dinner.webp` | `og-events.jpg` | `/events` |
 | `copper_pots.webp` | `og-about.jpg` | `/about` |
 | `chef_plating_sauce.webp` | `og-chef.jpg` | `/chef-paul` |
+| `chef_plating_sauce.webp`, cropped from the bottom | `og-guidos.jpg` | `/guidos` and `/guidos/order` |
 
-There is no `og-guidos.jpg` yet because `public/guidos/` has no real hero photograph (only product shots and a placeholder SVG); the Guido's routes intentionally reuse `og-default.jpg`. When real Guido's photography lands, add a job entry and switch those routes over.
+`og-guidos.jpg` is a second crop of the plating photograph, taken from the plate at the bottom of the frame, because there is no photograph of the Guido's meals yet. When there is one, point that job at it.
 
 ## Structured data graph
 
@@ -94,7 +95,7 @@ Rules for anyone editing copy, whether through the admin console or in code:
 
 **FAQ categories map to public sections.** An FAQ's category is `catering`, `guidos`, or unset. The public `/faq` page renders two sections: "Catering" (category `catering` plus every uncategorized FAQ) and "Guido's Gourmet" (category `guidos`). All displayed FAQs are emitted together in a single `FAQPage` node. The fallback set in `src/lib/fallback-faqs.ts` renders only when the CMS `faqs` table is empty or unreachable, and it is the same set the admin FAQ module's "Import starter FAQs" button seeds; edit that one file, never fork the copy.
 
-**Menu category order is CMS-managed.** The section order on `/menus` comes from the `businessSettings` key `menu_category_order`, a comma-joined list of category names managed from the admin Menu Editor's "Order categories" panel. When unset, `DEFAULT_CATEGORY_ORDER` in `src/lib/menu-category-order.ts` applies. Categories present in the data but missing from the list are appended alphabetically, so a newly created category never disappears; it appears at the end until explicitly ordered. Because the setting is comma-joined, category names cannot contain commas (the admin action rejects them).
+**Menu category order is CMS-managed.** The section order on `/menus` comes from the `businessSettings` key `menu_category_order`, a comma-joined list of category names managed from the "Reorder categories" panel on the admin Menus page. When unset, `DEFAULT_CATEGORY_ORDER` in `src/lib/menu-category-order.ts` applies. Categories present in the data but missing from the list are appended alphabetically, so a newly created category never disappears; it appears at the end until explicitly ordered. Because the setting is comma-joined, category names cannot contain commas (the admin action rejects them).
 
 **Page titles.** New pages set a short unique phrase and let the template supply the suffix. Keep the phrase under roughly 30 characters so the combined title stays within display limits. Guido's pages use `title: { absolute: ... }` with the Guido's brand.
 

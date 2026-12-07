@@ -68,7 +68,7 @@ export function DragHandle(props: SortableHandleProps) {
 
 const screenReaderInstructions: ScreenReaderInstructions = {
   draggable:
-    'To pick up a sortable item, press space or enter. While dragging, use the arrow keys to move the item up or down. Press space or enter again to drop the item in its new position, or press escape to cancel.',
+    'To move an item, press Space or Enter to pick it up, use the up and down arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel.',
 };
 
 function SortableRow<T>({
@@ -98,7 +98,7 @@ function SortableRow<T>({
     ...attributes,
     ...(listeners as React.DOMAttributes<HTMLButtonElement> | undefined),
     ref: setActivatorNodeRef,
-    'aria-label': `Reorder: ${label}`,
+    'aria-label': `Move ${label}`,
     disabled: disabled || undefined,
   };
 
@@ -165,11 +165,11 @@ export default function SortableList<T>({
   const announcements = useMemo<Announcements>(
     () => ({
       onDragStart({ active }) {
-        return `Picked up ${labelFor(active.id)}. Item is in position ${positionOf(active.id)} of ${listRef.current.length}.`;
+        return `Picked up ${labelFor(active.id)}. It is in position ${positionOf(active.id)} of ${listRef.current.length}.`;
       },
       onDragOver({ active, over }) {
         if (over) {
-          return `${labelFor(active.id)} was moved over position ${positionOf(over.id)} of ${listRef.current.length}.`;
+          return `${labelFor(active.id)} moved to position ${positionOf(over.id)} of ${listRef.current.length}.`;
         }
         return undefined;
       },
@@ -248,7 +248,7 @@ export default function SortableList<T>({
           <div className="admin-sortable-row admin-sortable-row--dragging">
             {renderItem(activeItem, {
               handleProps: {
-                'aria-label': `Reorder: ${getLabel ? getLabel(activeItem) : getId(activeItem)}`,
+                'aria-label': `Move ${getLabel ? getLabel(activeItem) : getId(activeItem)}`,
                 tabIndex: -1,
               },
               isDragging: true,

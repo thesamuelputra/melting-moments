@@ -18,16 +18,16 @@ import { TextAreaField, TextField, useDirtyGuard, useToast } from '../_component
  */
 const CONTENT_SCHEMA = [
   {
-    page: 'Homepage',
+    page: 'Home',
     slug: '/',
     sections: [
       {
-        section: 'CTA Section',
-        hint: 'Dark call-to-action block near the bottom of the homepage',
+        section: 'Quote block',
+        hint: 'The dark block near the bottom of the home page',
         fields: [
-          { key: 'home_cta_heading', label: 'Heading', hint: 'Main CTA heading', type: 'textarea' as const, default: 'Whatever the occasion, we make it count.' },
-          { key: 'home_cta_body', label: 'Body Text', hint: 'Short body below heading', type: 'text' as const, default: 'From a 200-guest wedding to Tuesday night dinner.' },
-          { key: 'home_cta_button', label: 'Button Text', hint: 'CTA button label', type: 'text' as const, default: 'Get a Quote' },
+          { key: 'home_cta_heading', label: 'Heading', hint: 'Large heading in the block', type: 'textarea' as const, default: 'Getting a quote' },
+          { key: 'home_cta_body', label: 'Text', hint: 'One line under the heading', type: 'text' as const, default: 'Tell us the date, the number of guests and where the event will be.' },
+          { key: 'home_cta_button', label: 'Button', hint: 'Text on the button that opens the contact page', type: 'text' as const, default: 'Get a quote' },
         ],
       },
     ],
@@ -37,23 +37,23 @@ const CONTENT_SCHEMA = [
     slug: '/about',
     sections: [
       {
-        section: 'Header',
-        hint: 'Top of the About page, "01 · The Studio"',
+        section: 'Top of the page',
+        hint: 'Title, photo and the text beside it',
         fields: [
-          { key: 'about_header_index', label: 'Section Index', hint: 'Small label (e.g. 01 · The Studio)', type: 'text' as const, default: '01 · The Studio' },
-          { key: 'about_header_title', label: 'Title', hint: 'Large stacked display title: each line of text is one line on the page', type: 'text' as const, default: 'COOKED\nWITH CARE' },
-          { key: 'about_header_tagline', label: 'Tagline', hint: 'Serif tagline to the right of the image', type: 'text' as const, default: 'We believe good food should make an occasion feel like one.' },
-          { key: 'about_header_body', label: 'Body Text', hint: 'Paragraph below the tagline', type: 'textarea' as const, default: 'We started in a family kitchen in Victoria, BC, and we still cook that way: from scratch, by hand, with menus built around your event rather than a set list.' },
+          { key: 'about_header_index', label: 'Label', hint: 'Small capitals above the title', type: 'text' as const, default: 'About' },
+          { key: 'about_header_title', label: 'Title', hint: 'Large title, split into lines the way you type it', type: 'text' as const, default: 'Melting\nMoments' },
+          { key: 'about_header_tagline', label: 'Intro', hint: 'Large serif text beside the photo', type: 'text' as const, default: 'A catering kitchen in Esquimalt, run by Chef Paul Silletta since 2009.' },
+          { key: 'about_header_body', label: 'Text', hint: 'Paragraph under the intro', type: 'textarea' as const, default: 'We started in a family kitchen in Victoria and still cook everything from scratch. We plan a new menu for each event.' },
         ],
       },
       {
-        section: 'Philosophy Section',
-        hint: 'Dark block, "02 · Our Philosophy"',
+        section: 'Ingredients block',
+        hint: 'The dark block lower on the About page',
         fields: [
-          { key: 'about_philosophy_index', label: 'Section Index', hint: 'Small label', type: 'text' as const, default: '02 · Our Philosophy' },
-          { key: 'about_philosophy_title', label: 'Title', hint: 'Large stacked display title: each line of text is one line on the page', type: 'text' as const, default: 'SOURCED FROM\nTHE EARTH' },
-          { key: 'about_philosophy_tagline', label: 'Tagline', hint: 'Serif paragraph', type: 'text' as const, default: 'We buy from Vancouver Island farms and independent purveyors we know by name.' },
-          { key: 'about_philosophy_body', label: 'Body Text', hint: 'Paragraph below the tagline', type: 'textarea' as const, default: 'Good food starts with good ingredients, so we cook with what the Island is growing right now. That means your menu tastes like the season your celebration lands in.' },
+          { key: 'about_philosophy_index', label: 'Label', hint: 'Small capitals above the title', type: 'text' as const, default: 'Sourcing' },
+          { key: 'about_philosophy_title', label: 'Title', hint: 'Large title, split into lines the way you type it', type: 'text' as const, default: 'Local\ningredients' },
+          { key: 'about_philosophy_tagline', label: 'Intro', hint: 'Large serif text under the title', type: 'text' as const, default: 'We buy from farms on Vancouver Island and from independent suppliers.' },
+          { key: 'about_philosophy_body', label: 'Text', hint: 'Paragraph under the intro', type: 'textarea' as const, default: 'Menus change with the seasons, so what we cook depends on what the farms have at the time of your event.' },
         ],
       },
     ],
@@ -63,18 +63,18 @@ const CONTENT_SCHEMA = [
     slug: '/menus',
     sections: [
       {
-        section: 'Header',
-        hint: 'Top of the Menus page',
+        section: 'Top of the page',
+        hint: 'Label and title above the photo',
         fields: [
-          { key: 'menus_header_index', label: 'Subtitle', hint: 'Small label above the title', type: 'text' as const, default: 'Explore Our Offerings' },
-          { key: 'menus_header_title', label: 'Title', hint: 'Large stacked display title: each line of text is one line on the page', type: 'text' as const, default: 'CATERING\nMENUS' },
+          { key: 'menus_header_index', label: 'Label', hint: 'Small capitals above the title', type: 'text' as const, default: 'Catering' },
+          { key: 'menus_header_title', label: 'Title', hint: 'Large title, split into lines the way you type it', type: 'text' as const, default: 'Sample\nmenus' },
         ],
       },
       {
-        section: 'Services Notice',
-        hint: 'Footer disclaimer text at the bottom of all menus',
+        section: 'Terms',
+        hint: 'The paragraph at the bottom of the menus',
         fields: [
-          { key: 'menus_disclaimer', label: 'Disclaimer Text', hint: 'Pricing, deposit & guest requirements', type: 'textarea' as const, default: 'These catering menus are just a sample of what you can expect. We can customize any menu to suit your needs. All 5% taxes and 15% gratuity are extra. A deposit of 25% is required at time of booking. Balance due 7 days prior to function. Guaranteed number of guests required 2 weeks in advance. Per person pricing based on a minimum of 75 guests. Prices may change without notice.' },
+          { key: 'menus_disclaimer', label: 'Terms', hint: 'Tax, gratuity, deposit, guest count and minimum numbers', type: 'textarea' as const, default: 'These are sample menus, and any of them can be changed. 5% tax and 15% gratuity are extra. A 25% deposit is due at booking and the balance 7 days before the event. The final guest count is due 2 weeks before. Per-person prices are based on at least 75 guests. Prices can change without notice.' },
         ],
       },
     ],
@@ -84,28 +84,28 @@ const CONTENT_SCHEMA = [
     slug: '/weddings',
     sections: [
       {
-        section: 'Header',
-        hint: 'Top of the Weddings page',
+        section: 'Top of the page',
+        hint: 'Title, photo and the text beside it',
         fields: [
-          { key: 'weddings_header_subtitle', label: 'Subtitle', hint: 'Small label above the title', type: 'text' as const, default: 'Information' },
-          { key: 'weddings_header_title', label: 'Title', hint: 'Large display title', type: 'text' as const, default: 'Weddings' },
-          { key: 'weddings_heading', label: 'Section Heading', hint: 'e.g. A Menu Made for Your Day', type: 'text' as const, default: 'A Menu Made for Your Day' },
-          { key: 'weddings_body_1', label: 'Paragraph 1', hint: 'First paragraph of body text', type: 'textarea' as const, default: 'Your wedding deserves more than a set menu. With 17 years behind him, Chef Paul sits down with you and builds the food around your day and the people at it.' },
-          { key: 'weddings_body_2', label: 'Paragraph 2', hint: 'Second paragraph of body text', type: 'textarea' as const, default: 'From an intimate ceremony on Vancouver Island to a reception for 300, we look after every detail, from the first canapé through to the last dessert course.' },
-          { key: 'weddings_cta_button', label: 'CTA Button Text', hint: 'Button label', type: 'text' as const, default: 'Start Planning' },
+          { key: 'weddings_header_subtitle', label: 'Label', hint: 'Small capitals above the title', type: 'text' as const, default: 'Catering' },
+          { key: 'weddings_header_title', label: 'Title', hint: 'Large title', type: 'text' as const, default: 'Weddings' },
+          { key: 'weddings_heading', label: 'Heading', hint: 'Heading beside the photo', type: 'text' as const, default: 'Wedding catering' },
+          { key: 'weddings_body_1', label: 'First paragraph', hint: 'Under the heading', type: 'textarea' as const, default: 'Chef Paul writes a new menu for each wedding.' },
+          { key: 'weddings_body_2', label: 'Second paragraph', hint: 'Under the first paragraph', type: 'textarea' as const, default: 'We cater weddings of up to 300 guests in Greater Victoria and up-Island.' },
+          { key: 'weddings_cta_button', label: 'Button', hint: 'Text on the button that opens the contact page', type: 'text' as const, default: 'Get a quote' },
         ],
       },
       {
-        section: 'Process Steps',
-        hint: 'Dark "From Vision to Celebration" section',
+        section: 'Booking steps',
+        hint: 'The dark block with the three steps',
         fields: [
-          { key: 'weddings_process_heading', label: 'Section Heading', hint: 'e.g. From Vision to Celebration', type: 'text' as const, default: 'From Vision to Celebration' },
-          { key: 'weddings_step1_title', label: 'Step 1 Title', hint: 'e.g. Consultation', type: 'text' as const, default: 'Consultation' },
-          { key: 'weddings_step1_desc', label: 'Step 1 Description', hint: 'Body text for step 1', type: 'textarea' as const, default: 'We discuss your vision, dietary needs, venue logistics, and budget to craft a personalized proposal.' },
-          { key: 'weddings_step2_title', label: 'Step 2 Title', hint: 'e.g. Private Tasting', type: 'text' as const, default: 'Private Tasting' },
-          { key: 'weddings_step2_desc', label: 'Step 2 Description', hint: 'Body text for step 2', type: 'textarea' as const, default: 'You and your partner experience the proposed menu firsthand with Chef Paul for final refinements.' },
-          { key: 'weddings_step3_title', label: 'Step 3 Title', hint: 'e.g. Your Day', type: 'text' as const, default: 'Your Day' },
-          { key: 'weddings_step3_desc', label: 'Step 3 Description', hint: 'Body text for step 3', type: 'textarea' as const, default: 'Our team arrives hours early and sets everything up quietly. You focus on the celebration. We handle everything else.' },
+          { key: 'weddings_process_heading', label: 'Heading', hint: 'Heading above the steps', type: 'text' as const, default: 'How it works' },
+          { key: 'weddings_step1_title', label: 'Step 1 title', hint: 'Name of the first step', type: 'text' as const, default: 'Consultation' },
+          { key: 'weddings_step1_desc', label: 'Step 1 text', hint: 'What happens in the first step', type: 'textarea' as const, default: 'We talk through the menu, dietary needs, the venue and your budget, then send you a written proposal.' },
+          { key: 'weddings_step2_title', label: 'Step 2 title', hint: 'Name of the second step', type: 'text' as const, default: 'Tasting' },
+          { key: 'weddings_step2_desc', label: 'Step 2 text', hint: 'What happens in the second step', type: 'textarea' as const, default: 'Once you approve the proposal, you and your partner taste the menu with Chef Paul and settle any changes.' },
+          { key: 'weddings_step3_title', label: 'Step 3 title', hint: 'Name of the third step', type: 'text' as const, default: 'The wedding day' },
+          { key: 'weddings_step3_desc', label: 'Step 3 text', hint: 'What happens in the third step', type: 'textarea' as const, default: 'Our team arrives hours before your guests to set up, then cooks and serves the meal.' },
         ],
       },
     ],
@@ -115,27 +115,27 @@ const CONTENT_SCHEMA = [
     slug: '/events',
     sections: [
       {
-        section: 'Header',
-        hint: 'Top of the Events page',
+        section: 'Top of the page',
+        hint: 'Title, photo and the text beside it',
         fields: [
-          { key: 'events_header_subtitle', label: 'Subtitle', hint: 'Small label above the title', type: 'text' as const, default: 'Information' },
-          { key: 'events_header_title', label: 'Title', hint: 'Large display title', type: 'text' as const, default: 'Events' },
-          { key: 'events_heading', label: 'Section Heading', hint: 'e.g. Any Occasion, In Good Hands', type: 'text' as const, default: 'Any Occasion, In Good Hands' },
-          { key: 'events_body_1', label: 'Paragraph 1', hint: 'First paragraph of body text', type: 'textarea' as const, default: 'Corporate functions, milestone birthdays, anniversaries, holiday parties, dinner aboard a yacht: whatever the occasion, we bring the kitchen to you and serve a proper meal in your own space, without the fuss.' },
-          { key: 'events_body_2', label: 'Paragraph 2', hint: 'Second paragraph of body text', type: 'textarea' as const, default: "Whether it's a boardroom lunch for 20, an intimate dinner for 12 or a gala for 300, Chef Paul builds every course around the host and the guests in the room." },
-          { key: 'events_cta_button', label: 'CTA Button Text', hint: 'Button label', type: 'text' as const, default: 'Plan Your Event' },
+          { key: 'events_header_subtitle', label: 'Label', hint: 'Small capitals above the title', type: 'text' as const, default: 'Catering' },
+          { key: 'events_header_title', label: 'Title', hint: 'Large title', type: 'text' as const, default: 'Events' },
+          { key: 'events_heading', label: 'Heading', hint: 'Heading beside the photo', type: 'text' as const, default: 'Event catering' },
+          { key: 'events_body_1', label: 'First paragraph', hint: 'Under the heading', type: 'textarea' as const, default: 'We cater corporate functions, birthdays, anniversaries, holiday parties and dinners aboard yachts.' },
+          { key: 'events_body_2', label: 'Second paragraph', hint: 'Under the first paragraph', type: 'textarea' as const, default: 'Events can have up to 300 guests. We also cater small ones, such as a boardroom lunch for 20 or a dinner for 12.' },
+          { key: 'events_cta_button', label: 'Button', hint: 'Text on the button that opens the contact page', type: 'text' as const, default: 'Get a quote' },
         ],
       },
       {
-        section: 'Feature Cards',
-        hint: 'Three card grid below the main content',
+        section: 'Three boxes',
+        hint: 'The three boxes under the top of the page',
         fields: [
-          { key: 'events_card1_title', label: 'Card 1 Title', hint: 'e.g. Your Venue, Our Craft', type: 'text' as const, default: 'Your Venue, Our Craft' },
-          { key: 'events_card1_desc', label: 'Card 1 Description', hint: 'Body text for card 1', type: 'textarea' as const, default: 'We bring a full-service kitchen to any location: your office, your home, a vineyard, a yacht, or a heritage venue.' },
-          { key: 'events_card2_title', label: 'Card 2 Title', hint: 'e.g. Tailored Menus', type: 'text' as const, default: 'Tailored Menus' },
-          { key: 'events_card2_desc', label: 'Card 2 Description', hint: 'Body text for card 2', type: 'textarea' as const, default: 'No templates. Every menu is designed from scratch after a personal consultation with Chef Paul.' },
-          { key: 'events_card3_title', label: 'Card 3 Title', hint: 'e.g. Service That Stays Out of the Way', type: 'text' as const, default: 'Service That Stays Out of the Way' },
-          { key: 'events_card3_desc', label: 'Card 3 Description', hint: 'Body text for card 3', type: 'textarea' as const, default: 'Our staff are attentive without hovering, so your guests remember the food and the night, not the logistics.' },
+          { key: 'events_card1_title', label: 'Box 1 title', hint: 'First box', type: 'text' as const, default: 'At your venue' },
+          { key: 'events_card1_desc', label: 'Box 1 text', hint: 'First box', type: 'textarea' as const, default: 'We set up a working kitchen where the event is: an office, a home, a vineyard, a yacht or a heritage venue.' },
+          { key: 'events_card2_title', label: 'Box 2 title', hint: 'Second box', type: 'text' as const, default: 'Menus' },
+          { key: 'events_card2_desc', label: 'Box 2 text', hint: 'Second box', type: 'textarea' as const, default: 'Chef Paul writes the menu after a consultation with you. The sample menus are a starting point and any of them can be changed.' },
+          { key: 'events_card3_title', label: 'Box 3 title', hint: 'Third box', type: 'text' as const, default: 'Service' },
+          { key: 'events_card3_desc', label: 'Box 3 text', hint: 'Third box', type: 'textarea' as const, default: 'Our staff serve the meal and look after your guests.' },
         ],
       },
     ],
@@ -255,12 +255,12 @@ export default function AdminContentClient({ initialContent }: { initialContent:
         setBaseline((prev) => ({ ...prev, ...payload }));
         setLastSavedAt(new Date());
         setSessionExpired(false);
-        toast.success(`Published ${count} change${count === 1 ? '' : 's'}. Live site updated`);
+        toast.success(`Published ${count} change${count === 1 ? '' : 's'} to the site`);
       } else if (res.error === 'unauthorized') {
         setSessionExpired(true);
-        toast.error('Session expired. Log in again');
+        toast.error('Session expired. Log in again.');
       } else {
-        toast.error(('message' in res && res.message) || 'Failed to save content. Please try again');
+        toast.error(('message' in res && res.message) || 'Could not publish. Try again.');
       }
     });
   };
@@ -308,7 +308,7 @@ export default function AdminContentClient({ initialContent }: { initialContent:
             <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)' }}>
               Editing <code style={{ background: 'rgba(0,0,0,0.04)', padding: '0.15rem 0.4rem', borderRadius: '3px', fontSize: '0.7rem' }}>{activeSchema.slug}</code>
             </p>
-            <a href={activeSchema.slug} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.72rem', color: 'rgba(0,0,0,0.35)', textDecoration: 'underline', textUnderlineOffset: '2px' }}>View live →</a>
+            <a href={activeSchema.slug} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.72rem', color: 'rgba(0,0,0,0.35)', textDecoration: 'underline', textUnderlineOffset: '2px' }}>View page →</a>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -323,7 +323,7 @@ export default function AdminContentClient({ initialContent }: { initialContent:
             disabled={isPending || !dirty}
             style={{ padding: '0.6rem 1.5rem' }}
           >
-            {isPending ? 'Saving...' : 'Save Changes'}
+            {isPending ? 'Publishing…' : 'Publish changes'}
           </button>
         </div>
       </div>
@@ -361,7 +361,7 @@ export default function AdminContentClient({ initialContent }: { initialContent:
                           type="button"
                           onClick={() => updateField(field.key, field.default)}
                           disabled={isPending}
-                          title="Restore the built-in site copy"
+                          title="Put back the original text"
                           style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.68rem', color: 'rgba(0,0,0,0.35)', textDecoration: 'underline', textUnderlineOffset: '2px', padding: 0, lineHeight: 1 }}
                         >
                           Reset to default
@@ -418,7 +418,7 @@ export default function AdminContentClient({ initialContent }: { initialContent:
               {dirtyKeys.length} unsaved change{dirtyKeys.length === 1 ? '' : 's'}
             </span>
             {lastSavedAt && (
-              <span style={{ fontSize: '0.68rem', color: 'rgba(0,0,0,0.35)' }}>Last saved at {formatTime(lastSavedAt)}</span>
+              <span style={{ fontSize: '0.68rem', color: 'rgba(0,0,0,0.35)' }}>Last published at {formatTime(lastSavedAt)}</span>
             )}
           </div>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -436,7 +436,7 @@ export default function AdminContentClient({ initialContent }: { initialContent:
               disabled={isPending}
               style={{ padding: '0.6rem 1.5rem' }}
             >
-              {isPending ? 'Saving...' : 'Publish Changes'}
+              {isPending ? 'Publishing…' : 'Publish changes'}
             </button>
           </div>
         </div>

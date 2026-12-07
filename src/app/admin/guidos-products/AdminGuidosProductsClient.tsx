@@ -228,12 +228,12 @@ export default function AdminGuidosProductsClient({
             : `"${product.name}" marked sold out`
           : nextValue
             ? `"${product.name}" marked limited edition`
-            : `Limited badge removed from "${product.name}"`
+            : `"${product.name}" no longer marked limited edition`
       );
     } else {
       // Rollback to the snapshot value (row never moved, so index is unchanged).
       setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, [field]: previous } : p)));
-      surfaceFailure(res, 'Could not save. Change reverted');
+      surfaceFailure(res, 'Could not save the change, so it was undone. Try again.');
     }
     markPending(product.id, false);
   };
@@ -250,7 +250,7 @@ export default function AdminGuidosProductsClient({
       toast.success('Order saved');
       return true;
     }
-    surfaceFailure(res, 'Could not save the new order. Reverted');
+    surfaceFailure(res, 'Could not save the new order, so it was undone. Try again.');
     return false; // SortableList reverts to the pre-drag order
   };
 
@@ -274,7 +274,7 @@ export default function AdminGuidosProductsClient({
         next.splice(Math.min(Math.max(originalIndex, 0), next.length), 0, product);
         return next;
       });
-      surfaceFailure(res, 'Could not delete. Product restored');
+      surfaceFailure(res, `Could not delete "${product.name}". Try again.`);
     }
   };
 
@@ -346,15 +346,15 @@ export default function AdminGuidosProductsClient({
 
     const category = draft.category === NEW_CATEGORY ? draft.newCategory.trim() : draft.category;
     if (draft.category === NEW_CATEGORY && !category) {
-      nextErrors.newCategory = 'Enter the new category name';
+      nextErrors.newCategory = 'Enter a name for the new category';
     }
 
     const sizes: Size[] = [];
     draft.sizes.forEach((s, i) => {
       const label = s.label.trim();
       const price = parseNumberField(s.price);
-      if (!label) nextErrors[`size-${i}-label`] = 'Label is required';
-      if (price === null || price <= 0) nextErrors[`size-${i}-price`] = 'Must be > 0';
+      if (!label) nextErrors[`size-${i}-label`] = 'Name is required';
+      if (price === null || price <= 0) nextErrors[`size-${i}-price`] = 'Enter a price above 0';
       if (label && price !== null && price > 0) sizes.push({ label, price });
     });
 
@@ -364,7 +364,7 @@ export default function AdminGuidosProductsClient({
     } else {
       const parsed = parseNumberField(draft.priceFrom);
       if (parsed === null || parsed < 0) {
-        nextErrors.priceFrom = 'Enter a valid price';
+        nextErrors.priceFrom = 'Enter a price of 0 or more';
         priceFrom = 0;
       } else {
         priceFrom = parsed;
@@ -373,7 +373,7 @@ export default function AdminGuidosProductsClient({
 
     const image = draft.image.trim();
     if (image && !isRenderableImage(image)) {
-      nextErrors.image = 'Use a site path starting with / or an https:// URL';
+      nextErrors.image = 'Use a path starting with / or a link starting with https://';
     }
 
     setErrors(nextErrors);
@@ -419,7 +419,7 @@ export default function AdminGuidosProductsClient({
         toast.success(`"${valid.name}" added`);
         closePanel();
       } else if (!res.success) {
-        surfaceFailure(res, 'Could not add the product');
+        surfaceFailure(res, 'Could not add the product. Try again.');
       }
       return;
     }
@@ -439,7 +439,7 @@ export default function AdminGuidosProductsClient({
 
     if (Object.keys(patch).length === 0) {
       setSaving(false);
-      toast.info('No changes to save');
+      toast.info('Nothing to save');
       closePanel();
       return;
     }
@@ -467,7 +467,7 @@ export default function AdminGuidosProductsClient({
       toast.success(`"${valid.name}" updated`);
       closePanel();
     } else {
-      surfaceFailure(res, 'Could not save the product');
+      surfaceFailure(res, 'Could not save the product. Try again.');
     }
   };
 
@@ -483,13 +483,13 @@ export default function AdminGuidosProductsClient({
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Guido&apos;s Products</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Guido&apos;s Gourmet products</h2>
           <p style={{ fontSize: '0.8rem', color: '#6B7280' }}>
-            {products.length} products · drag rows to change the order shown on the public menu
+            {products.length} product{products.length === 1 ? '' : 's'}. Drag the rows to change the order on the Guido&apos;s menu.
           </p>
         </div>
         <button className="admin-btn admin-btn--primary" onClick={() => openCreate(currentCategory)}>
-          + Add Product
+          + Add product
         </button>
       </div>
 
@@ -543,13 +543,13 @@ export default function AdminGuidosProductsClient({
                       </span>
                       {p.isLimitedEdition && (
                         <span style={{ flexShrink: 0, fontSize: '0.6rem', fontWeight: 600, letterSpacing: '0.05em', background: '#FEF3C7', color: '#92400E', padding: '0.15rem 0.4rem', borderRadius: 3 }}>
-                          LIMITED
+                          Limited
                         </span>
                       )}
                     </div>
                     <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>
                       From {formatPrice(p.priceFrom)}
-                      {p.sizes.length > 0 && ` · ${p.sizes.length} size${p.sizes.length > 1 ? 's' : ''}`}
+                      {p.sizes.length > 0 && ` in ${p.sizes.length} size${p.sizes.length > 1 ? 's' : ''}`}
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexShrink: 0 }}>
@@ -560,7 +560,7 @@ export default function AdminGuidosProductsClient({
                       type="button"
                       role="switch"
                       aria-checked={p.isAvailable}
-                      aria-label={`Available: ${p.name}`}
+                      aria-label={`${p.name} available to order`}
                       className="admin-switch"
                       disabled={pending}
                       onClick={() => toggleField(p, 'isAvailable')}
@@ -600,7 +600,7 @@ export default function AdminGuidosProductsClient({
       {/* Create / Edit panel */}
       <SlidePanel
         open={panelOpen}
-        title={editingProduct ? `Edit: ${editingProduct.name}` : 'New Product'}
+        title={editingProduct ? `Edit "${editingProduct.name}"` : 'New product'}
         dirty={isDirty}
         onClose={closePanel}
         footer={
@@ -642,11 +642,11 @@ export default function AdminGuidosProductsClient({
               {derivedPriceFrom !== null ? (
                 <>
                   <strong>{formatPrice(derivedPriceFrom)}</strong>
-                  <span style={{ color: '#6B7280' }}>, derived automatically from the lowest size price.</span>
+                  <span style={{ color: '#6B7280' }}>, the lowest size price.</span>
                 </>
               ) : (
                 <span style={{ color: '#6B7280' }}>
-                  Will be derived from the lowest size price once every size has a valid price.
+                  Once every size has a price above 0, this is set to the lowest one.
                 </span>
               )}
             </p>
@@ -658,28 +658,28 @@ export default function AdminGuidosProductsClient({
             value={draft.priceFrom}
             onChange={(v) => patchDraft({ priceFrom: v })}
             error={errors.priceFrom}
-            help="Shown as “From $X” on the menu. Add size variants below to derive it automatically."
+            help="The price shown on the Guido's menu, unless you add sizes below."
           />
         )}
 
         {/* Sizes editor */}
         <div className="admin-field">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem' }}>
-            <span className="admin-field__label" style={{ marginBottom: 0 }}>Size variants</span>
+            <span className="admin-field__label" style={{ marginBottom: 0 }}>Sizes</span>
             <button type="button" className="admin-btn admin-btn--sm" onClick={addSizeRow}>
               + Add size
             </button>
           </div>
           {draft.sizes.length === 0 && (
             <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '0.5rem 0 0' }}>
-              No sizes: the product is sold at the single “from” price above.
+              No sizes. The product is sold at the price above.
             </p>
           )}
           {draft.sizes.map((size, i) => (
             <div key={size.key} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start', marginTop: '0.75rem' }}>
               <div style={{ flex: 2, minWidth: 0 }}>
                 <TextField
-                  label={`Size ${i + 1} label`}
+                  label={`Size ${i + 1} name`}
                   required
                   value={size.label}
                   onChange={(v) => updateSizeRow(i, { label: v })}
@@ -737,8 +737,8 @@ export default function AdminGuidosProductsClient({
               {draft.image.trim()
                 ? isRenderableImage(draft.image.trim())
                   ? draft.image.trim()
-                  : 'Not a usable image reference'
-                : 'No image selected. The site shows a neutral placeholder.'}
+                  : 'Not a valid image path or link'
+                : 'No image selected'}
             </p>
           </div>
           {imageOptions.length > 0 && (
@@ -780,12 +780,12 @@ export default function AdminGuidosProductsClient({
             </div>
           )}
           <TextField
-            label="Image path or URL"
+            label="Image path or link"
             value={draft.image}
             onChange={(v) => patchDraft({ image: v })}
             error={errors.image}
             placeholder="/guidos/dish.webp or https://…"
-            help="Site-relative paths (/…) or https:// URLs. Leave blank for no image."
+            help="Use a path on this site starting with /, or a link starting with https://. The Guido's menu shows the crest for every product, so the image appears only here in the admin."
           />
         </div>
 
@@ -793,13 +793,13 @@ export default function AdminGuidosProductsClient({
           label="Available"
           checked={draft.isAvailable}
           onChange={(v) => patchDraft({ isAvailable: v })}
-          help="Off = shown as sold out on the public menu."
+          help="When off, the Guido's menu shows this product as sold out."
         />
         <ToggleSwitch
           label="Limited edition"
           checked={draft.isLimitedEdition}
           onChange={(v) => patchDraft({ isLimitedEdition: v })}
-          help="Shows the LIMITED badge on the public menu."
+          help="Marks the product as a limited edition on the Guido's menu."
         />
       </SlidePanel>
 
@@ -809,7 +809,7 @@ export default function AdminGuidosProductsClient({
         title="Delete product?"
         body={
           confirmingDelete
-            ? `“${confirmingDelete.name}” will be removed from the public Guido's menu permanently. This cannot be undone.`
+            ? `"${confirmingDelete.name}" will be removed from the Guido's menu. This can't be undone.`
             : undefined
         }
         confirmLabel="Delete"

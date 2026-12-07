@@ -23,14 +23,14 @@ export default function GlobalError({
           <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '2rem', opacity: 0.6 }}>Melting Moments</div>
           <h1 style={{ textTransform: 'uppercase', marginBottom: '2rem', fontSize: 'clamp(2.5rem, 8vw, 5rem)', lineHeight: 1, fontWeight: 400 }}>Something went wrong</h1>
           <p style={{ maxWidth: '50ch', opacity: 0.8, marginBottom: '3rem', lineHeight: 1.6 }}>
-            An unexpected error occurred. Please try again, or call us at{' '}
-            <a href="tel:+12503852462" style={{ color: '#111111' }}>250-385-2462</a> and we&apos;ll take care of you directly.
+            This page did not load. Try again, or call us at{' '}
+            <a href="tel:+12503852462" style={{ color: '#111111' }}>250-385-2462</a>.
           </p>
           <button
             onClick={() => reset()}
             style={{ padding: '1rem 2.5rem', backgroundColor: '#111111', color: '#F7F6F0', border: 'none', cursor: 'pointer', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.15em' }}
           >
-            Try Again
+            Try again
           </button>
         </div>
       </body>

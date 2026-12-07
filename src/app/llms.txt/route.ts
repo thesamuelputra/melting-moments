@@ -1,4 +1,5 @@
 import { getMenuItems, getGuidosProducts, getFaqs, getSettings } from '@/lib/cms';
+import { categoryLabel } from '@/lib/menu-category-order';
 import { SITE, SERVICE_COMMUNITIES, GUIDOS_DELIVERY_FEE } from '@/lib/seo';
 
 // /llms.txt: curated business summary for answer engines and assistant
@@ -24,25 +25,33 @@ export async function GET(): Promise<Response> {
     getSettings(), // already outage-safe (returns {})
   ]);
 
-  const hoursNote = settings['business_hours_note'] || 'Consultations & tastings by appointment';
+  const hoursNote = settings['business_hours_note'] || 'Consultations and tastings by appointment';
   const lines: string[] = [];
 
   lines.push('# Melting Moments Catering');
   lines.push('');
   lines.push(
-    `Melting Moments Catering is a full-service caterer based in Esquimalt (Victoria, BC, Canada), owned and run by Executive Chef Paul Silletta for 17+ years. Two brands under one kitchen: Melting Moments Catering (custom catering for weddings and events across Greater Victoria) and Guido's Gourmet (homemade ready-made Italian meals for delivery or pickup). Chef Paul plans every menu personally; menus are fully customizable, including vegan, vegetarian, gluten-free, and allergy-safe options.`
+    "Melting Moments Catering is a caterer in Esquimalt, part of Greater Victoria, BC, Canada. It is owned and run by Chef Paul Silletta and has catered weddings and events since 2009. The same kitchen makes Guido's Gourmet, a range of ready-made Italian meals for delivery or pickup."
   );
   lines.push('');
   lines.push(`Website: ${SITE.url}`);
   lines.push('');
 
-  lines.push('## Services');
-  lines.push(`- Wedding catering: ${SITE.url}/weddings`);
-  lines.push(`- Event catering (corporate functions, private celebrations, yacht dining): ${SITE.url}/events`);
+  lines.push('## Catering');
+  lines.push(`- Weddings: ${SITE.url}/weddings`);
+  lines.push(`- Events (corporate functions, birthdays, anniversaries, holiday parties and dinners aboard a yacht): ${SITE.url}/events`);
+  lines.push('');
+  lines.push(
+    'Booking starts with a consultation with Chef Paul about the menu, dietary needs, venue and budget. A written proposal follows, and once it is approved there is a private tasting with him. On the day, the team arrives early to set up, then cooks and serves the meal. Menus can include vegan, vegetarian, gluten-free and allergy-safe dishes.'
+  );
+  lines.push('');
+  lines.push(
+    'Terms: 5% tax and 15% gratuity are extra. A 25% deposit is due at booking and the balance 7 days before the event. The final guest count is due 2 weeks before the event. Per-person prices assume at least 75 guests. Prices can change.'
+  );
   lines.push('');
 
-  lines.push('## Catering Menu');
-  lines.push(`Full menus with pricing: ${SITE.url}/menus`);
+  lines.push('## Sample catering menus');
+  lines.push(`Each event gets its own menu. Sample menus with prices: ${SITE.url}/menus`);
   if (menuItems.length > 0) {
     // getMenuItems() is pre-sorted by category then orderIndex
     let currentCategory = '';
@@ -50,7 +59,7 @@ export async function GET(): Promise<Response> {
       if (item.category !== currentCategory) {
         currentCategory = item.category;
         lines.push('');
-        lines.push(`### ${oneLine(item.category)}`);
+        lines.push(`### ${oneLine(categoryLabel(item.category))}`);
       }
       const price = item.priceLabel ? `: ${oneLine(item.priceLabel)}` : '';
       lines.push(`- ${oneLine(item.name)}${price}`);
@@ -58,8 +67,13 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
-  lines.push("## Guido's Gourmet (ready-made Italian meals)");
-  lines.push(`Menu: ${SITE.url}/guidos · Order: ${SITE.url}/guidos/order`);
+  lines.push("## Guido's Gourmet");
+  lines.push(
+    `Guido's Gourmet sells ready-made Italian meals that Chef Paul cooks from family recipes: lasagnes, pot pies, soups, pasta and desserts. Orders go through the online order form, and Paul confirms each one within 24 hours. Delivery is a flat ${GUIDOS_DELIVERY_FEE} anywhere in Greater Victoria. Pickup is by appointment at the Esquimalt kitchen. Meals keep 3 to 5 days in the fridge, and soups and stews freeze for up to 3 months. Reheating instructions come with each order. There are vegan and vegetarian options.`
+  );
+  lines.push('');
+  lines.push(`- Menu: ${SITE.url}/guidos`);
+  lines.push(`- Order form: ${SITE.url}/guidos/order`);
   const available = products.filter((p) => p.isAvailable);
   if (available.length > 0) {
     let currentCategory = '';
@@ -74,17 +88,14 @@ export async function GET(): Promise<Response> {
           ? ` (${product.sizes.map((s) => `${oneLine(s.label)} ${money(s.price)}`).join(', ')})`
           : '';
       const limited = product.isLimitedEdition ? ', limited edition' : '';
-      lines.push(`- ${oneLine(product.name)}: From ${money(product.priceFrom)}${sizes}${limited}`);
+      lines.push(`- ${oneLine(product.name)}: from ${money(product.priceFrom)}${sizes}${limited}`);
     }
   }
   lines.push('');
 
-  lines.push('## Service Area');
+  lines.push('## Service area');
   lines.push(
-    `Based in Esquimalt, serving Greater Victoria: ${SERVICE_COMMUNITIES.join(', ')}. For weddings and larger events the team travels up-Island (Cowichan Valley, Nanaimo, and beyond).`
-  );
-  lines.push(
-    `Guido's Gourmet delivery: flat rate ${GUIDOS_DELIVERY_FEE} anywhere in Greater Victoria; pickup by appointment from the Esquimalt kitchen.`
+    `Catering covers Greater Victoria: ${SERVICE_COMMUNITIES.join(', ')}. For weddings and larger events the team also travels up-Island to the Cowichan Valley, Nanaimo and further.`
   );
   lines.push('');
 
@@ -93,9 +104,6 @@ export async function GET(): Promise<Response> {
   lines.push(`- Email: ${SITE.email}`);
   lines.push(`- Address: ${SITE.street}, ${SITE.locality}, ${SITE.region} ${SITE.postal}, Canada`);
   lines.push(`- Hours: ${oneLine(hoursNote)}`);
-  lines.push(
-    '- Booking terms: 25% deposit at booking; balance due 7 days before the event; guaranteed guest count 2 weeks in advance; per-person pricing based on a minimum of 75 guests.'
-  );
   lines.push('');
 
   lines.push('## FAQ');

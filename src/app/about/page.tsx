@@ -5,13 +5,13 @@ import { JsonLd, breadcrumbList } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'About Us',
-  description: 'Family recipes, Vancouver Island ingredients, and custom menus built around your event. Catering in Victoria, BC since 2009.',
+  description: 'Melting Moments is a catering kitchen in Esquimalt, BC, run by Chef Paul Silletta since 2009. We cook from scratch with Vancouver Island ingredients.',
   openGraph: {
     url: '/about',
     siteName: 'Melting Moments Catering',
     locale: 'en_CA',
     type: 'website',
-    description: 'Family recipes and custom catering across Vancouver Island.',
+    description: 'A catering kitchen in Esquimalt, BC, run by Chef Paul Silletta since 2009.',
     images: [{ url: '/og/og-about.jpg', width: 1200, height: 630, alt: 'Copper pots hanging above the range in the Melting Moments kitchen' }],
   },
 }
@@ -21,21 +21,21 @@ export const revalidate = 300;
 export default async function About() {
   const cms = await getCmsContent();
 
-  const headerIndex = cms('about_header_index', '01 · The Studio');
-  const headerTitle = cms('about_header_title', 'COOKED\nWITH CARE');
-  const tagline = cms('about_header_tagline', 'We believe good food should make an occasion feel like one.');
-  const headerBody = cms('about_header_body', 'We started in a family kitchen in Victoria, BC, and we still cook that way: from scratch, by hand, with menus built around your event rather than a set list.');
-  const philIndex = cms('about_philosophy_index', '02 · Our Philosophy');
-  const philTitle = cms('about_philosophy_title', 'SOURCED FROM\nTHE EARTH');
-  const philTagline = cms('about_philosophy_tagline', 'We buy from Vancouver Island farms and independent purveyors we know by name.');
-  const philBody = cms('about_philosophy_body', 'Good food starts with good ingredients, so we cook with what the Island is growing right now. That means your menu tastes like the season your celebration lands in.');
+  const headerIndex = cms('about_header_index', 'About');
+  const headerTitle = cms('about_header_title', 'Melting\nMoments');
+  const tagline = cms('about_header_tagline', 'A catering kitchen in Esquimalt, run by Chef Paul Silletta since 2009.');
+  const headerBody = cms('about_header_body', 'We started in a family kitchen in Victoria and still cook everything from scratch. We plan a new menu for each event.');
+  const philIndex = cms('about_philosophy_index', 'Sourcing');
+  const philTitle = cms('about_philosophy_title', 'Local\ningredients');
+  const philTagline = cms('about_philosophy_tagline', 'We buy from farms on Vancouver Island and from independent suppliers.');
+  const philBody = cms('about_philosophy_body', 'Menus change with the seasons, so what we cook depends on what the farms have at the time of your event.');
 
   return (
     <div>
       <JsonLd data={breadcrumbList([{ name: 'Home', path: '/' }, { name: 'About Us', path: '/about' }])} />
       <header className="container" style={{ paddingTop: 'calc(80px + 3vw)', paddingBottom: 'clamp(2rem, 4vw, 3rem)' }}>
         <div className="menu-index" style={{ marginBottom: '2rem' }}>{headerIndex}</div>
-        <h1 className="haus-display" style={{ maxWidth: '900px', position: 'relative', zIndex: 2 }}>
+        <h1 className="haus-display" style={{ maxWidth: '900px', position: 'relative', zIndex: 2, textTransform: 'uppercase' }}>
           {headerTitle.split('\n').map((line, i) => (
             <span key={i}>{line}{i < headerTitle.split('\n').length - 1 && <br />}</span>
           ))}
@@ -62,7 +62,7 @@ export default async function About() {
           
           <div className="menu-index" style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '1rem', width: '100%' }}>{philIndex}</div>
 
-          <h2 className="haus-display" style={{ color: 'var(--clr-oat)', zIndex: 3, maxWidth: '1200px' }}>
+          <h2 className="haus-display" style={{ color: 'var(--clr-oat)', zIndex: 3, maxWidth: '1200px', textTransform: 'uppercase' }}>
             {philTitle.split('\n').map((line, i) => (
               <span key={i}>{line}{i < philTitle.split('\n').length - 1 && <br />}</span>
             ))}

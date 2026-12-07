@@ -83,7 +83,7 @@ export async function createStockist(fields: StockistFields): Promise<ActionResu
     invalidateStockistCaches();
     return { success: true, id: id as string };
   } catch {
-    return failed('Could not save the stockist');
+    return failed('Could not add the stockist. Try again.');
   }
 }
 
@@ -104,7 +104,7 @@ export async function updateStockist(id: string, fields: StockistFields): Promis
     invalidateStockistCaches();
     return { success: true };
   } catch {
-    return failed('Could not update the stockist');
+    return failed('Could not save the stockist. Try again.');
   }
 }
 
@@ -120,7 +120,7 @@ export async function setStockistVisible(id: string, isActive: boolean): Promise
     invalidateStockistCaches();
     return { success: true };
   } catch {
-    return failed('Could not change visibility');
+    return failed('Could not change the visibility. Try again.');
   }
 }
 
@@ -135,7 +135,7 @@ export async function deleteStockist(id: string): Promise<ActionResult> {
     invalidateStockistCaches();
     return { success: true };
   } catch {
-    return failed('Could not delete the stockist');
+    return failed('Could not delete the stockist. Try again.');
   }
 }
 
@@ -152,7 +152,7 @@ export async function reorderStockists(ids: string[]): Promise<ActionResult> {
     invalidateStockistCaches();
     return { success: true };
   } catch {
-    return failed('Could not save the new order');
+    return failed('Could not save the new order. Try again.');
   }
 }
 
@@ -214,7 +214,7 @@ export async function findStockistAddress(
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return failed('The address search is not answering right now. Try again in a moment');
+    if (!res.ok) return failed('The address search is not answering right now. Try again in a moment.');
     const results = (await res.json()) as NominatimResult[];
     const matches = results
       .map((r) => {
@@ -227,6 +227,6 @@ export async function findStockistAddress(
       .filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lng) && isInsideCoverage(m));
     return { success: true, matches };
   } catch {
-    return failed('The address search is not answering right now. Try again in a moment');
+    return failed('The address search is not answering right now. Try again in a moment.');
   }
 }

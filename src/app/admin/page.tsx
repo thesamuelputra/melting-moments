@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { fetchQuery } from 'convex/nextjs';
 import { api } from '@/../convex/_generated/api';
+import { eventTypeLabel, guestCountLabel } from '@/lib/inquiry-options';
 
 function formatRelativeTime(ts: number): string {
   const diff = Date.now() - ts;
@@ -77,9 +78,9 @@ export default async function AdminDashboard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1.25rem', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: '8px', marginBottom: '1.5rem', fontSize: '0.8rem' }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#D97706', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
-            <strong>Announcement Banner is LIVE</strong> &middot; &ldquo;{settings['banner_text']}&rdquo;
+            <strong>The banner is showing on the site:</strong> &ldquo;{settings['banner_text']}&rdquo;
           </div>
-          <Link href="/admin/banner" className="admin-btn admin-btn--sm">Manage</Link>
+          <Link href="/admin/banner" className="admin-btn admin-btn--sm">Edit banner</Link>
         </div>
       )}
 
@@ -87,24 +88,24 @@ export default async function AdminDashboard() {
           (the --up/--down trend colors are reserved for real computed deltas). */}
       <div className="admin-kpi-grid">
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Pending Inquiries</div>
+          <div className="admin-kpi-card__label">New inquiries</div>
           <div className="admin-kpi-card__value">{inquiryCounts.new}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Awaiting first contact</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Not contacted yet</div>
         </div>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Active Inquiries</div>
+          <div className="admin-kpi-card__label">Active inquiries</div>
           <div className="admin-kpi-card__value">{inquiryCounts.active}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Excludes archived</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">All except archived</div>
         </div>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Booked Events</div>
+          <div className="admin-kpi-card__label">Booked events</div>
           <div className="admin-kpi-card__value">{inquiryCounts.booked}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Confirmed bookings</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Inquiries marked booked</div>
         </div>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Menu Items</div>
+          <div className="admin-kpi-card__label">Menu items</div>
           <div className="admin-kpi-card__value">{totalMenuItems}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Across {categoryCount} categories</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">In {categoryCount} {categoryCount === 1 ? 'category' : 'categories'}</div>
         </div>
       </div>
 
@@ -112,38 +113,38 @@ export default async function AdminDashboard() {
       <div style={{ marginBottom: '0.5rem', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6B7280', marginTop: '1rem' }}>Guido&apos;s Gourmet</div>
       <div className="admin-kpi-grid" style={{ marginBottom: '2rem' }}>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">New Orders</div>
+          <div className="admin-kpi-card__label">New orders</div>
           <div className="admin-kpi-card__value">{guidosOrderCounts.received}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Awaiting confirmation</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Orders marked received</div>
         </div>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Active Orders</div>
+          <div className="admin-kpi-card__label">Active orders</div>
           <div className="admin-kpi-card__value">{guidosOrderCounts.active}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">In progress</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Not delivered or picked up yet</div>
         </div>
         <div className="admin-kpi-card">
-          <div className="admin-kpi-card__label">Total Orders</div>
+          <div className="admin-kpi-card__label">Total orders</div>
           <div className="admin-kpi-card__value">{guidosOrderCounts.total}</div>
           <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">All time</div>
         </div>
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__label">Products</div>
           <div className="admin-kpi-card__value">{guidosProductCount}</div>
-          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">In catalog</div>
+          <div className="admin-kpi-card__trend admin-kpi-card__trend--neutral">Including sold out</div>
         </div>
       </div>
 
       {/* Quick Actions */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '0.75rem', marginBottom: '2rem' }}>
         {[
-          { href: '/admin/banner', label: 'Announcement', sub: bannerEnabled ? 'Banner live' : 'Banner off', dotColor: bannerEnabled ? '#059669' : 'rgba(0,0,0,0.15)' },
-          { href: '/admin/content', label: 'Site Content', sub: 'Headers & descriptions' },
-          { href: '/admin/menus', label: 'Menu Editor', sub: `${totalMenuItems} items` },
-          { href: '/admin/faq', label: 'FAQ', sub: `${faqs.length} questions` },
-          { href: '/admin/testimonials', label: 'Testimonials', sub: `${testimonials.length} reviews` },
+          { href: '/admin/banner', label: 'Banner', sub: bannerEnabled ? 'On' : 'Off', dotColor: bannerEnabled ? '#059669' : 'rgba(0,0,0,0.15)' },
+          { href: '/admin/content', label: 'Site content', sub: 'Page headings and text' },
+          { href: '/admin/menus', label: 'Menus', sub: `${totalMenuItems} item${totalMenuItems === 1 ? '' : 's'}` },
+          { href: '/admin/faq', label: 'FAQ', sub: `${faqs.length} question${faqs.length === 1 ? '' : 's'}` },
+          { href: '/admin/testimonials', label: 'Testimonials', sub: `${testimonials.length} review${testimonials.length === 1 ? '' : 's'}` },
           { href: '/admin/inquiries', label: 'Inquiries', sub: `${inquiryCounts.new} new` },
-          { href: '/admin/guidos-products', label: 'Guido\'s Products', sub: `${guidosProductCount} items` },
-          { href: '/admin/guidos-orders', label: 'Guido\'s Orders', sub: `${guidosOrderCounts.received} new` },
+          { href: '/admin/guidos-products', label: 'Guido\'s products', sub: `${guidosProductCount} item${guidosProductCount === 1 ? '' : 's'}` },
+          { href: '/admin/guidos-orders', label: 'Guido\'s orders', sub: `${guidosOrderCounts.received} new` },
           { href: '/admin/stockists', label: 'Stockists', sub: stockistCount === null ? 'Where Guido\'s is sold' : `${stockistCount} on the map` },
           { href: '/admin/settings', label: 'Settings', sub: 'Business info' },
         ].map(({ href, label, sub, dotColor }) => (
@@ -167,8 +168,8 @@ export default async function AdminDashboard() {
         {/* Recent Inquiries */}
         <div className="admin-table-container">
           <div className="admin-table-header">
-            <h3>Recent Inquiries</h3>
-            <Link href="/admin/inquiries" className="admin-btn admin-btn--sm">View All</Link>
+            <h3>Recent inquiries</h3>
+            <Link href="/admin/inquiries" className="admin-btn admin-btn--sm">View all</Link>
           </div>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -185,7 +186,7 @@ export default async function AdminDashboard() {
                 {recentInquiries.length === 0 && (
                   <tr>
                     <td colSpan={5} style={{ textAlign: 'center', padding: '3rem', color: 'var(--clr-charcoal)' }}>
-                      No inquiries yet.
+                      No inquiries yet. Requests from the contact form appear here.
                     </td>
                   </tr>
                 )}
@@ -195,9 +196,11 @@ export default async function AdminDashboard() {
                       <div className="admin-table__name">{inq.name}</div>
                       <div className="admin-table__email">{inq.email}</div>
                     </td>
-                    <td style={{ textTransform: 'capitalize' }}>
-                      <span style={{ fontWeight: 500 }}>{inq.eventType}</span>
-                      <div style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', marginTop: '0.1rem' }}>{inq.guestCount} guests</div>
+                    <td>
+                      <span style={{ fontWeight: 500 }}>{eventTypeLabel(inq.eventType)}</span>
+                      {inq.guestCount && (
+                        <div style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', marginTop: '0.1rem' }}>{guestCountLabel(inq.guestCount)} guests</div>
+                      )}
                     </td>
                     <td>{inq.date ? new Date(inq.date + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}</td>
                     <td style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.45)', whiteSpace: 'nowrap' }} title={formatAbsolute(inq.submittedAt)}>
@@ -222,7 +225,7 @@ export default async function AdminDashboard() {
         {/* Activity Feed */}
         <div className="admin-table-container">
           <div className="admin-table-header">
-            <h3>Activity Log</h3>
+            <h3>Activity log</h3>
           </div>
           <div style={{ padding: '0.75rem' }}>
             {recentActivity.length === 0 && (

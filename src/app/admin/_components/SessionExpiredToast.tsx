@@ -28,7 +28,7 @@ export default function SessionExpiredToast({ open }: { open: boolean }) {
             <line x1="12" y1="16.5" x2="12.01" y2="16.5" />
           </svg>
         </span>
-        <p className="admin-toast__message">Session expired. Log in again</p>
+        <p className="admin-toast__message">Session expired. Log in again.</p>
         <a href="/admin-login" className="admin-btn admin-btn--sm" style={{ flexShrink: 0 }}>
           Log in
         </a>

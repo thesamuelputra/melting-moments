@@ -135,13 +135,12 @@ export default function GuidosMenu({ products }: { products: GuidosProduct[] }) 
           the rail above takes over, so nothing moves when the page hydrates. */}
       <div className="g-menu-shell">
         <nav aria-label="Menu sections" className="g-menu-index">
-            <div className="menu-index" style={{ marginBottom: '1.5rem' }}>The Menu</div>
+            <div className="menu-index" style={{ marginBottom: '1.5rem' }}>Menu</div>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {sections.map(({ category }, i) => {
+              {sections.map(({ category }) => {
                 const current = activeSection === sectionId(category);
                 return (
                   <li key={category} style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem' }}>
-                    <span className="menu-index" style={{ opacity: current ? 1 : 0.75 }}>{String(i + 1).padStart(2, '0')}</span>
                     <a
                       href={`#${sectionId(category)}`}
                       onClick={(e) => jumpTo(e, category)}
@@ -172,7 +171,6 @@ export default function GuidosMenu({ products }: { products: GuidosProduct[] }) 
                 }}
               >
                 <h2 className="noire-serif" style={{ color: 'var(--clr-ink)' }}>{category}</h2>
-                <span className="menu-index">{String(groupIdx + 1).padStart(2, '0')}</span>
               </div>
 
               {items.map((item) => (
@@ -236,7 +234,7 @@ export default function GuidosMenu({ products }: { products: GuidosProduct[] }) 
           transition: 'opacity 0.3s ease, transform 0.3s ease, visibility 0.3s, background-color 0.3s ease, border-color 0.3s ease',
         }}
       >
-        Order now
+        Order
       </Link>
     </section>
   );

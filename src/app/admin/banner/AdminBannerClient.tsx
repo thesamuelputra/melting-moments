@@ -22,15 +22,15 @@ export type BannerFormData = {
 
 const STYLE_PREVIEWS: Record<BannerStyle, { bg: string; color: string; label: string }> = {
   dark: { bg: '#111111', color: '#F5F0E8', label: 'Dark (default)' },
-  accent: { bg: '#1a1a2e', color: '#E2C992', label: 'Midnight Gold' },
-  light: { bg: '#F5F0E8', color: '#111111', label: 'Light / Bone' },
+  accent: { bg: '#1a1a2e', color: '#E2C992', label: 'Navy and gold' },
+  light: { bg: '#F5F0E8', color: '#111111', label: 'Light' },
 };
 
 const SHOW_ON_OPTIONS: { value: BannerShowOn; label: string; desc: string }[] = [
-  { value: 'all', label: 'All Pages', desc: 'Every public page' },
-  { value: 'catering', label: 'Catering Only', desc: "All pages except Guido's" },
-  { value: 'guidos', label: "Guido's Only", desc: "Guido's pages only" },
-  { value: 'home', label: 'Homepage Only', desc: 'The front page only' },
+  { value: 'all', label: 'All pages', desc: 'Every public page' },
+  { value: 'catering', label: 'Catering only', desc: "All pages except Guido's" },
+  { value: 'guidos', label: "Guido's only", desc: "The Guido's page and the order form" },
+  { value: 'home', label: 'Home page only', desc: 'Not on any other page' },
 ];
 
 function SessionExpiredNotice() {
@@ -88,12 +88,12 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
         setBaseline(data);
         setSaveError('');
         setSessionExpired(false);
-        toast.success('Banner saved. Live site updated');
+        toast.success('Banner saved');
       } else if (res.error === 'unauthorized') {
         setSessionExpired(true);
-        toast.error('Session expired. Log in again');
+        toast.error('Session expired. Log in again.');
       } else {
-        const message = ('message' in res && res.message) || 'Failed to save the banner. Please try again';
+        const message = ('message' in res && res.message) || 'Could not save the banner. Check your connection and try again.';
         setSaveError(message);
         toast.error(message);
       }
@@ -114,7 +114,7 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', gap: '0.75rem', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 400 }}>Announcement Banner</h2>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 400 }}>Announcement banner</h2>
           <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', marginTop: '0.25rem' }}>
             A slim bar pinned above the navigation on the public site
           </p>
@@ -126,7 +126,7 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
             onClick={handleSave}
             disabled={isPending || !dirty}
           >
-            {isPending ? 'Saving...' : 'Save Changes'}
+            {isPending ? 'Saving…' : 'Save changes'}
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
       {/* Live Preview */}
       <div style={{ marginBottom: '2rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(0,0,0,0.08)' }}>
         <div style={{ padding: '0.5rem 1rem', background: 'rgba(0,0,0,0.03)', borderBottom: '1px solid rgba(0,0,0,0.06)', fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          Live Preview
+          Preview
         </div>
         <div style={{
           backgroundColor: preview.bg,
@@ -156,7 +156,7 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
           {data.link && <span style={{ marginLeft: '0.5rem', opacity: 0.6 }}>→</span>}
           {!data.enabled && (
             <span style={{ position: 'absolute', right: '1rem', fontSize: '0.65rem', opacity: 0.5, background: 'rgba(255,255,255,0.1)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
-              DISABLED
+              Off
             </span>
           )}
         </div>
@@ -167,10 +167,10 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
         {/* Enable toggle */}
         <div style={{ paddingBottom: '1.25rem', marginBottom: '1.25rem', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
           <ToggleSwitch
-            label="Enable Banner"
+            label="Show the banner"
             checked={data.enabled}
             onChange={(enabled) => update({ enabled })}
-            help="Toggle banner visibility across public pages"
+            help="When this is on, the banner shows on the pages chosen below."
             disabled={isPending}
           />
         </div>
@@ -179,13 +179,13 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
         <div style={{ marginBottom: '1.25rem' }}>
           <TextField
             id="banner-text"
-            label="Banner Text"
+            label="Banner text"
             required={data.enabled}
             value={data.text}
             onChange={(text) => update({ text })}
             error={errors.text}
-            help="Keep it short. Under 80 characters works best"
-            placeholder="Now booking 2027 Wedding Season. Limited dates available"
+            help="Under 80 characters works best."
+            placeholder="Taking wedding bookings for 2027"
             maxLength={120}
             disabled={isPending}
           />
@@ -196,11 +196,11 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
         <div style={{ marginBottom: '1.25rem' }}>
           <TextField
             id="banner-link"
-            label="Link (Optional)"
+            label="Link (optional)"
             value={data.link}
             onChange={(link) => update({ link })}
             error={errors.link}
-            help="Where clicking the banner takes visitors: a relative path (/contact) or an https:// URL. Leave blank for no link"
+            help="Clicking the banner opens this link, which can be a page on this site such as /contact or a full https:// address."
             placeholder="/contact or https://…"
             disabled={isPending}
           />
@@ -208,8 +208,8 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
 
         {/* Show On (Targeting) */}
         <div style={{ marginBottom: '1.25rem' }}>
-          <label className="admin-modal__label">Show On</label>
-          <p style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.3)', marginBottom: '0.5rem' }}>Restrict the banner to specific sections of the site</p>
+          <label className="admin-modal__label">Show on</label>
+          <p style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.3)', marginBottom: '0.5rem' }}>Sets which pages show the banner.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.5rem' }}>
             {SHOW_ON_OPTIONS.map((opt) => (
               <button
@@ -234,7 +234,7 @@ export default function AdminBannerClient({ initial }: { initial: BannerFormData
 
         {/* Style */}
         <div>
-          <label className="admin-modal__label" style={{ marginBottom: '0.75rem' }}>Banner Style</label>
+          <label className="admin-modal__label" style={{ marginBottom: '0.75rem' }}>Banner style</label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
             {(Object.keys(STYLE_PREVIEWS) as BannerStyle[]).map((style) => (
               <button

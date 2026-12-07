@@ -42,7 +42,7 @@ export async function updateInquiryStatus(id: string, status: InquiryStatus): Pr
     return { success: true };
   } catch (error) {
     console.error('Failed to update inquiry status:', error);
-    return { success: false, error: 'failed', message: 'Could not update the inquiry status' };
+    return { success: false, error: 'failed', message: 'Could not change the status. Try again.' };
   }
 }
 
@@ -62,7 +62,7 @@ export async function restoreInquiry(id: string): Promise<RestoreResult> {
     return { success: true, restoredStatus: restoredStatus as InquiryStatus };
   } catch (error) {
     console.error('Failed to restore inquiry:', error);
-    return { success: false, error: 'failed', message: 'Could not restore the inquiry' };
+    return { success: false, error: 'failed', message: 'Could not restore the inquiry. Try again.' };
   }
 }
 
@@ -86,7 +86,7 @@ export async function updateAdminNotes(id: string, adminNotes: string): Promise<
     return { success: true };
   } catch (error) {
     console.error('Failed to update inquiry notes:', error);
-    return { success: false, error: 'failed', message: 'Could not save the notes' };
+    return { success: false, error: 'failed', message: 'Could not save the notes. Try again.' };
   }
 }
 
@@ -105,6 +105,6 @@ export async function deleteInquiry(id: string): Promise<ActionResult> {
     return { success: true };
   } catch (error) {
     console.error('Failed to delete inquiry:', error);
-    return { success: false, error: 'failed', message: 'Could not delete the inquiry' };
+    return { success: false, error: 'failed', message: 'Could not delete the inquiry. Try again.' };
   }
 }

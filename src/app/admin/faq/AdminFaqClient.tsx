@@ -94,7 +94,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
   const fail = (res: Failure, fallback: string) => {
     if (res.error === 'unauthorized') {
       setSessionExpired(true);
-      toast.error('Session expired, log in again');
+      toast.error('Session expired. Log in again.');
     } else {
       toast.error(res.message ?? fallback);
     }
@@ -148,7 +148,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
         if (res.seeded) {
           // First-ever CMS FAQ: the action also imported the starter set so the
           // public page keeps its existing questions; pull them into this view.
-          toast.info('Starter FAQs were imported alongside your question so the public page keeps them.');
+          toast.info('The starter FAQs were imported as well, so the /faq page keeps them');
           router.refresh();
         }
         toast.success('FAQ added');
@@ -157,7 +157,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
         // Reopen the create panel (draft state is untouched) so the admin's
         // typed content survives the failure instead of being discarded.
         setPanel((current) => current ?? { mode: 'create' });
-        fail(res.success ? REQUEST_FAILED : res, 'Failed to add FAQ');
+        fail(res.success ? REQUEST_FAILED : res, 'Could not add the FAQ. Check your connection and try again.');
       }
       setSaving(false);
       return;
@@ -184,7 +184,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
       toast.success('FAQ updated');
     } else {
       setFaqs((prev) => prev.map((f) => (f.id === original.id ? original : f)));
-      fail(res, 'Failed to update FAQ, changes reverted');
+      fail(res, 'Could not save the changes. Check your connection and try again.');
     }
     setPending(original.id, false);
     setSaving(false);
@@ -199,7 +199,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
     const res = await updateFaq(faq.id, { isActive: !faq.isActive }).catch(() => REQUEST_FAILED);
     if (!res.success) {
       setFaqs((prev) => prev.map((f) => (f.id === faq.id ? { ...f, isActive: faq.isActive } : f)));
-      fail(res, 'Failed to update visibility, reverted');
+      fail(res, 'Could not change the visibility. Check your connection and try again.');
     }
     setPending(faq.id, false);
   };
@@ -219,7 +219,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
         next.splice(Math.min(index, next.length), 0, faq);
         return next;
       });
-      fail(res, 'Failed to delete FAQ, restored');
+      fail(res, 'Could not delete the FAQ. Check your connection and try again.');
     }
   };
 
@@ -235,7 +235,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
       });
       toast.success('Order saved');
     } else {
-      fail(res, 'Failed to save order, reverted');
+      fail(res, 'Could not save the new order. Check your connection and try again.');
     }
     return res.success; // false ⇒ SortableList reverts to the pre-drag order
   };
@@ -255,7 +255,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
       toast.info(res.message ?? 'The starter FAQs are already imported');
       router.refresh();
     } else {
-      fail(res, 'Could not import the starter FAQs. Nothing was changed; try again.');
+      fail(res, 'Could not import the starter FAQs. Nothing was changed. Check your connection and try again.');
     }
     setImporting(false);
   };
@@ -283,10 +283,10 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
           }}
         >
           <span style={{ fontSize: '0.82rem', color: '#B91C1C', fontWeight: 500 }}>
-            Your admin session has expired. Changes are no longer being saved.
+            Session expired. Log in again to keep editing.
           </span>
           <a href="/admin-login" className="admin-btn admin-btn--sm" style={{ flexShrink: 0 }}>
-            Log in again
+            Log in
           </a>
         </div>
       )}
@@ -303,7 +303,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
       >
         <div>
           <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 400 }}>
-            Frequently Asked Questions
+            Frequently asked questions
           </h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.25rem' }}>
             <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)' }}>
@@ -324,7 +324,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
                 textUnderlineOffset: '2px',
               }}
             >
-              View live →
+              View page →
             </a>
           </div>
         </div>
@@ -337,8 +337,8 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
 
       {cmsUnreachable ? (
         <EmptyState
-          title="CMS temporarily unreachable"
-          body="The content database could not be reached. Your FAQs are safe. Refresh to try again."
+          title="The FAQs did not load"
+          body="The database could not be reached, but the FAQs are still saved. Refresh to try again."
           action={
             <button className="admin-btn admin-btn--primary" onClick={() => router.refresh()}>
               Refresh
@@ -363,11 +363,10 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
           >
             <div>
               <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#92400E', marginBottom: '0.2rem' }}>
-                Showing built-in fallback FAQs
+                The /faq page is showing the starter FAQs
               </div>
               <div style={{ fontSize: '0.75rem', color: '#B45309' }}>
-                The public /faq page currently shows these built-in questions. Import them to edit, reorder,
-                or hide them here.
+                These questions are built into the site. Import them to edit, reorder or hide them here.
               </div>
             </div>
             <button
@@ -476,9 +475,9 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
                     onClick={() => handleToggle(faq)}
                     disabled={rowPending}
                     style={{ color: faq.isActive ? '#059669' : '#6B7280' }}
-                    title={faq.isActive ? 'Visible on the public site. Click to hide' : 'Hidden. Click to show'}
+                    title={faq.isActive ? 'Visible on the public site. Click to hide.' : 'Hidden. Click to show.'}
                   >
-                    {faq.isActive ? '● Visible' : '○ Hidden'}
+                    {faq.isActive ? 'Visible' : 'Hidden'}
                   </button>
                   <button
                     className="admin-btn admin-btn--sm"
@@ -528,7 +527,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
           required
           value={draft.answer}
           onChange={(v) => setDraft((d) => ({ ...d, answer: v }))}
-          placeholder="Write a clear, helpful answer…"
+          placeholder="e.g. For a wedding, 9 to 12 months ahead. For other events, 2 to 3 months."
           maxLength={2000}
         />
         <SelectField
@@ -549,7 +548,7 @@ function FaqManager({ initialFaqs }: { initialFaqs: Faq[] | null }) {
                 confirmingDelete.question.length > 80
                   ? `${confirmingDelete.question.slice(0, 80)}…`
                   : confirmingDelete.question
-              }” will be permanently removed from the public site.`
+              }” will be deleted. This can't be undone.`
             : undefined
         }
         confirmLabel="Delete"

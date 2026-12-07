@@ -140,7 +140,7 @@ function BrandBadge({ brand }: { brand?: TestimonialBrand }) {
 /* ===== Form option sets ===== */
 
 const BRAND_OPTIONS: ChipOption[] = [
-  { value: '', label: 'Both', ariaLabel: 'Shown for both brands' },
+  { value: '', label: 'Both', ariaLabel: 'Both brands' },
   { value: 'catering', label: 'Catering' },
   { value: 'guidos', label: "Guido's Gourmet" },
 ];
@@ -205,7 +205,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
   const fail = (res: Failure, fallback: string) => {
     if (res.error === 'unauthorized') {
       setSessionExpired(true);
-      toast.error('Session expired, log in again');
+      toast.error('Session expired. Log in again.');
     } else {
       toast.error(res.message ?? fallback);
     }
@@ -278,7 +278,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
         // Reopen the create panel (draft state is untouched) so the admin's
         // typed content survives the failure instead of being discarded.
         setPanel((current) => current ?? { mode: 'create' });
-        fail(res.success ? REQUEST_FAILED : res, 'Failed to add testimonial');
+        fail(res.success ? REQUEST_FAILED : res, 'Could not add the testimonial. Check your connection and try again.');
       }
       setSaving(false);
       return;
@@ -314,7 +314,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
       toast.success('Testimonial updated');
     } else {
       setItems((prev) => prev.map((t) => (t.id === original.id ? original : t)));
-      fail(res, 'Failed to update testimonial, changes reverted');
+      fail(res, 'Could not save the changes. Check your connection and try again.');
     }
     setPending(original.id, false);
     setSaving(false);
@@ -329,7 +329,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
     const res = await updateTestimonial(item.id, { isActive: !item.isActive }).catch(() => REQUEST_FAILED);
     if (!res.success) {
       setItems((prev) => prev.map((t) => (t.id === item.id ? { ...t, isActive: item.isActive } : t)));
-      fail(res, 'Failed to update visibility, reverted');
+      fail(res, 'Could not change the visibility. Check your connection and try again.');
     }
     setPending(item.id, false);
   };
@@ -349,7 +349,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
         next.splice(Math.min(index, next.length), 0, item);
         return next;
       });
-      fail(res, 'Failed to delete testimonial, restored');
+      fail(res, 'Could not delete the testimonial. Check your connection and try again.');
     }
   };
 
@@ -365,14 +365,14 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
       });
       toast.success('Order saved');
     } else {
-      fail(res, 'Failed to save order, reverted');
+      fail(res, 'Could not save the new order. Check your connection and try again.');
     }
     return res.success; // false ⇒ SortableList reverts to the pre-drag order
   };
 
   /* ===== Render ===== */
 
-  const panelTitle = panel?.mode === 'edit' ? 'Edit Testimonial' : 'New Testimonial';
+  const panelTitle = panel?.mode === 'edit' ? 'Edit testimonial' : 'New testimonial';
 
   return (
     <div>
@@ -393,10 +393,10 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
           }}
         >
           <span style={{ fontSize: '0.82rem', color: '#B91C1C', fontWeight: 500 }}>
-            Your admin session has expired. Changes are no longer being saved.
+            Session expired. Log in again to keep editing.
           </span>
           <a href="/admin-login" className="admin-btn admin-btn--sm" style={{ flexShrink: 0 }}>
-            Log in again
+            Log in
           </a>
         </div>
       )}
@@ -419,6 +419,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
               <code style={{ background: 'rgba(0,0,0,0.04)', padding: '0.1rem 0.3rem', borderRadius: '3px' }}>
                 /testimonials
               </code>
+              . The first two visible ones also show on the home page.
             </p>
             <a
               href="/testimonials"
@@ -431,21 +432,21 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
                 textUnderlineOffset: '2px',
               }}
             >
-              View live →
+              View page →
             </a>
           </div>
         </div>
         {!cmsUnreachable && (
           <button className="admin-btn admin-btn--primary" onClick={openCreate}>
-            + Add Testimonial
+            + Add testimonial
           </button>
         )}
       </div>
 
       {cmsUnreachable ? (
         <EmptyState
-          title="CMS temporarily unreachable"
-          body="The content database could not be reached. Your testimonials are safe. Refresh to try again."
+          title="The testimonials did not load"
+          body="The database could not be reached, but the testimonials are still saved. Refresh to try again."
           action={
             <button className="admin-btn admin-btn--primary" onClick={() => router.refresh()}>
               Refresh
@@ -455,10 +456,10 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
       ) : items.length === 0 ? (
         <EmptyState
           title="No testimonials yet"
-          body="Testimonials appear on the public site once you add them here. Until then, the public /testimonials page shows a short invitation to get in touch; there are no placeholder reviews."
+          body="Testimonials you add here appear on the public site. Until then, the /testimonials page asks visitors to get in touch instead of showing sample reviews."
           action={
             <button className="admin-btn admin-btn--primary" onClick={openCreate}>
-              + Add Testimonial
+              + Add testimonial
             </button>
           }
         />
@@ -533,9 +534,9 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
                     onClick={() => handleToggle(item)}
                     disabled={rowPending}
                     style={{ color: item.isActive ? '#059669' : '#6B7280' }}
-                    title={item.isActive ? 'Visible on the public site. Click to hide' : 'Hidden. Click to show'}
+                    title={item.isActive ? 'Visible on the public site. Click to hide.' : 'Hidden. Click to show.'}
                   >
-                    {item.isActive ? '● Visible' : '○ Hidden'}
+                    {item.isActive ? 'Visible' : 'Hidden'}
                   </button>
                   <button
                     className="admin-btn admin-btn--sm"
@@ -581,10 +582,10 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
           maxLength={120}
         />
         <TextField
-          label="Role / Context"
+          label="Role or occasion"
           value={draft.role}
           onChange={(v) => setDraft((d) => ({ ...d, role: v }))}
-          placeholder="e.g. Wedding Clients, 2026"
+          placeholder="e.g. Wedding clients, 2026"
           maxLength={160}
         />
         <TextAreaField
@@ -592,7 +593,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
           required
           value={draft.text}
           onChange={(v) => setDraft((d) => ({ ...d, text: v }))}
-          placeholder="What did they say?"
+          placeholder="The quote, in the client's words"
           maxLength={2000}
         />
         <ChipRadioGroup
@@ -600,14 +601,14 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
           value={draft.brand}
           options={BRAND_OPTIONS}
           onChange={(v) => setDraft((d) => ({ ...d, brand: v as Draft['brand'] }))}
-          help="Which brand this quote is about. 'Both' shows it everywhere."
+          help="The public site shows every visible testimonial, so the brand is only a label in this list."
         />
         <ChipRadioGroup
           label="Rating"
           value={draft.rating}
           options={RATING_OPTIONS}
           onChange={(v) => setDraft((d) => ({ ...d, rating: v as Draft['rating'] }))}
-          help="Optional. Pick 'No rating' to show the quote without stars."
+          help="Pick 'No rating' to show the quote without stars."
         />
       </SlidePanel>
 
@@ -616,7 +617,7 @@ function TestimonialsManager({ initialTestimonials }: { initialTestimonials: Tes
         title="Delete testimonial?"
         body={
           confirmingDelete
-            ? `The quote from “${confirmingDelete.author}” will be permanently removed from the public site.`
+            ? `The quote from ${confirmingDelete.author} will be deleted. This can't be undone.`
             : undefined
         }
         confirmLabel="Delete"

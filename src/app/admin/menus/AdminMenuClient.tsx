@@ -95,7 +95,7 @@ function formSignature(f: FormState): string {
  * Saved order first (kept even when a category is currently empty); when the
  * setting is unset, fall back to the same curated DEFAULT_CATEGORY_ORDER the
  * public /menus page uses; never a bare alphabetical list, or the first
- * "Order categories" save would silently reorder the live site. Unknown
+ * "Reorder categories" save would silently reorder the live site. Unknown
  * categories are appended alphabetically either way.
  */
 function resolveCategoryOrder(saved: string[], items: { category: string }[]): string[] {
@@ -231,10 +231,10 @@ function ItemRowContent({
         aria-pressed={item.isFeatured}
         aria-label={
           item.isFeatured
-            ? `Remove Chef's Pick from ${item.name}`
-            : `Mark ${item.name} as Chef's Pick`
+            ? `Remove chef's pick from ${item.name}`
+            : `Mark ${item.name} as a chef's pick`
         }
-        title={item.isFeatured ? "Chef's Pick. Click to remove" : "Mark as Chef's Pick"}
+        title={item.isFeatured ? "Remove chef's pick" : "Mark as a chef's pick"}
         style={{ paddingLeft: '0.45rem', paddingRight: '0.45rem', flexShrink: 0, lineHeight: 0 }}
       >
         <svg
@@ -254,7 +254,7 @@ function ItemRowContent({
         type="button"
         role="switch"
         aria-checked={item.isActive}
-        aria-label={`${item.name} visible on public site`}
+        aria-label={`Show ${item.name} on the public menu`}
         className="admin-switch"
         disabled={pending}
         onClick={onToggleActive}
@@ -434,7 +434,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
   ) => {
     if (failure.error === 'unauthorized') {
       setSessionExpired(true);
-      toast.error('Session expired, log in again');
+      toast.error('Session expired. Log in again.');
       return;
     }
     toast.error(failure.message ?? fallback);
@@ -472,16 +472,16 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       markPending(item.id, false);
       if (res.success) {
         if (flag === 'isActive') {
-          toast.success(nextValue ? `"${item.name}" is now visible` : `"${item.name}" hidden from site`);
+          toast.success(nextValue ? `"${item.name}" shown on the menu` : `"${item.name}" hidden from the menu`);
         } else {
-          toast.success(nextValue ? `"${item.name}" marked as Chef's Pick` : `Chef's Pick removed from "${item.name}"`);
+          toast.success(nextValue ? `"${item.name}" marked as a chef's pick` : `Chef's pick removed from "${item.name}"`);
         }
       } else {
         // Rollback to the pre-toggle value
         setItems((prev) =>
           prev.map((i) => (i.id === item.id ? { ...i, [flag]: !nextValue } : i))
         );
-        handleFailure(res, 'Failed to update, reverted');
+        handleFailure(res, 'Could not save the change, so it was undone. Try again.');
       }
     })();
   };
@@ -573,7 +573,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
           : 'Choose a category';
     }
     if (priceRaw !== '' && (price === null || price < 0)) {
-      errors.price = 'Enter a valid non-negative price';
+      errors.price = 'Enter a price of 0 or more, or leave it blank';
     }
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -606,12 +606,12 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
         if (res.success && typeof res.id === 'string') {
           const realId = res.id;
           setItems((prev) => prev.map((i) => (i.id === tempId ? { ...i, id: realId } : i)));
-          toast.success(`Added "${payload.name}"`);
+          toast.success(`"${payload.name}" added`);
         } else {
           setItems((prev) => prev.filter((i) => i.id !== tempId));
           // Reopen with the form untouched so nothing typed is lost.
           setPanel((current) => (current === null ? { mode: 'create' } : current));
-          handleFailure(res.success ? FAILED : res, 'Failed to add the item');
+          handleFailure(res.success ? FAILED : res, 'Could not add the item. Try again.');
         }
       })();
     } else {
@@ -634,12 +634,12 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
         const res: ActionResult = await updateMenuItem(original.id, payload).catch(() => FAILED);
         markPending(original.id, false);
         if (res.success) {
-          toast.success(`Updated "${payload.name}"`);
+          toast.success(`"${payload.name}" updated`);
         } else {
           // Rollback to the snapshot (same index, replaced in place).
           setItems((prev) => prev.map((i) => (i.id === original.id ? original : i)));
           setPanel((current) => (current === null ? { mode: 'edit', item: original } : current));
-          handleFailure(res, 'Failed to save changes');
+          handleFailure(res, 'Could not save your changes. Try again.');
         }
       })();
     }
@@ -658,11 +658,11 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       const res: ActionResult = await deleteMenuItem(item.id).catch(() => FAILED);
       markPending(item.id, false);
       if (res.success) {
-        toast.success(`Deleted "${item.name}"`);
+        toast.success(`"${item.name}" deleted`);
       } else {
         // Restore at the original index, not appended at the end.
         setItems((prev) => restoreMany(prev, [{ item, index: Math.max(index, 0) }]));
-        handleFailure(res, `Failed to delete "${item.name}", restored`);
+        handleFailure(res, `Could not delete "${item.name}". Try again.`);
       }
     })();
   };
@@ -681,7 +681,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       const res: BulkDeleteResult = await bulkDeleteMenuItems(ids).catch(() => FAILED);
       markManyPending(ids, false);
       if (res.success) {
-        toast.success(`Deleted ${ids.length} item${ids.length === 1 ? '' : 's'}`);
+        toast.success(`${ids.length} item${ids.length === 1 ? '' : 's'} deleted`);
         return;
       }
       const failedIds = new Set('failedIds' in res && res.failedIds ? res.failedIds : ids);
@@ -696,8 +696,12 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       const deletedCount = ids.length - toRestore.length;
       toast.error(
         deletedCount > 0
-          ? `Deleted ${deletedCount} of ${ids.length}; ${toRestore.length} failed and ${toRestore.length === 1 ? 'was' : 'were'} restored`
-          : 'Failed to delete the selected items; they were restored'
+          ? `Deleted ${deletedCount} of ${ids.length} items. ${
+              toRestore.length === 1
+                ? 'The other one could not be deleted and is still in the list.'
+                : `The other ${toRestore.length} could not be deleted and are still in the list.`
+            }`
+          : 'Could not delete the selected items. Try again.'
       );
     })();
   };
@@ -740,9 +744,9 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             flexWrap: 'wrap',
           }}
         >
-          <span>Session expired. Recent changes were not saved. Log in again to continue.</span>
+          <span>Session expired. Log in again to keep editing.</span>
           <Link href="/admin-login" className="admin-btn admin-btn--sm" style={{ color: '#B91C1C', flexShrink: 0 }}>
-            Log in again
+            Log in
           </Link>
         </div>
       )}
@@ -815,7 +819,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             type="button"
             className="admin-btn admin-btn--sm"
             onClick={() => setSearch('')}
-            title="Drag-to-reorder works per category. Clear the search to drag items"
+            title="Search results can't be dragged. Clear the search to reorder items."
             style={{ borderStyle: 'dashed', color: 'rgba(0,0,0,0.55)', flexShrink: 0 }}
           >
             Clear search to reorder
@@ -857,7 +861,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             onClick={() => setCatPanelOpen(true)}
             disabled={categories.length < 2}
           >
-            Order categories
+            Reorder categories
           </button>
           <button type="button" className="admin-btn admin-btn--primary admin-btn--sm" onClick={openCreate}>
             + Add item
@@ -894,7 +898,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             textUnderlineOffset: '2px',
           }}
         >
-          View live page ↗
+          View page →
         </a>
       </div>
 
@@ -918,7 +922,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             style={{ accentColor: '#111', cursor: 'pointer', width: '15px', height: '15px' }}
           />
           <label htmlFor={selectAllId} style={{ cursor: 'pointer' }}>
-            Select all {searchActive ? 'results' : 'visible'} ({visibleRows.length})
+            Select all {searchActive ? 'results' : 'in this category'} ({visibleRows.length})
           </label>
         </div>
       )}
@@ -1000,7 +1004,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
                   toast.success('Order saved');
                   return true;
                 }
-                handleFailure(res, 'Failed to save order, reverted');
+                handleFailure(res, 'Could not save the new order, so it was undone. Try again.');
                 return false; // SortableList reverts to the pre-drag order
               }}
               renderItem={(item, { handleProps }) => (
@@ -1057,7 +1061,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
               onChange={(v) => setForm((f) => ({ ...f, newCategory: v }))}
               error={formErrors.category}
               placeholder="e.g. DESSERTS"
-              help="Saved in ALL CAPS to match the existing sections."
+              help="Saved in capital letters, like the other categories."
             />
           )}
           <TextAreaField
@@ -1081,21 +1085,21 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
             onChange={onLabelChange}
             help={
               form.labelTouched
-                ? `Custom label. Suggestion from price: ${labelSuggestion}`
+                ? `Stays as written when the price changes. The automatic label would be "${labelSuggestion}".`
                 : 'Follows the price automatically until you edit it.'
             }
           />
           <ToggleSwitch
-            label="Chef's Pick"
+            label="Chef's pick"
             checked={form.isFeatured}
             onChange={(v) => setForm((f) => ({ ...f, isFeatured: v }))}
-            help="Adds the Chef's Pick badge on the public menu."
+            help="Adds a chef's pick badge to this item on the public menu."
           />
           <ToggleSwitch
-            label="Active"
+            label="Show on the public menu"
             checked={form.isActive}
             onChange={(v) => setForm((f) => ({ ...f, isActive: v }))}
-            help="Inactive items stay here but are hidden from the public site."
+            help="When off, the item stays in this list but is hidden from the public menu."
           />
         </form>
       </SlidePanel>
@@ -1103,7 +1107,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       {/* Category order panel; each drop persists immediately */}
       <SlidePanel
         open={catPanelOpen}
-        title="Order categories"
+        title="Category order"
         onClose={() => setCatPanelOpen(false)}
         footer={
           <button type="button" className="admin-btn" onClick={() => setCatPanelOpen(false)}>
@@ -1112,8 +1116,8 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
         }
       >
         <p style={{ fontSize: '0.8rem', color: 'rgba(0,0,0,0.55)', margin: '0 0 1rem', lineHeight: 1.5 }}>
-          Drag to change the order the sections appear in on the public Menus page. Each change
-          is saved immediately.
+          Drag the categories to set their order on the public Menus page. Each change is saved
+          immediately.
         </p>
         <SortableList
           items={categories}
@@ -1128,7 +1132,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
               toast.success('Category order saved');
               return true;
             }
-            handleFailure(res, 'Failed to save category order, reverted');
+            handleFailure(res, 'Could not save the category order, so it was undone. Try again.');
             return false;
           }}
           renderItem={(cat, { handleProps }) => (
@@ -1159,7 +1163,7 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       <ConfirmDialog
         open={confirmDelete !== null}
         title={confirmDelete ? `Delete "${confirmDelete.name}"?` : 'Delete item?'}
-        body="This permanently removes the item from the public menu. This cannot be undone."
+        body="The item will be removed from the public menu. This can't be undone."
         confirmLabel="Delete"
         destructive
         onConfirm={performDelete}
@@ -1170,8 +1174,8 @@ function MenuManager({ initialItems, savedCategoryOrder }: Props) {
       <ConfirmDialog
         open={bulkConfirm}
         title={`Delete ${selected.size} item${selected.size === 1 ? '' : 's'}?`}
-        body="This permanently removes the selected items from the public menu. This cannot be undone."
-        confirmLabel="Delete all"
+        body={`The selected item${selected.size === 1 ? '' : 's'} will be removed from the public menu. This can't be undone.`}
+        confirmLabel="Delete"
         destructive
         onConfirm={performBulkDelete}
         onCancel={() => setBulkConfirm(false)}

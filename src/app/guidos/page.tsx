@@ -14,13 +14,13 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   // Guido's carries its own brand, so bypass the Melting Moments title template.
   title: { absolute: "Guido's Gourmet | Ready-Made Italian Meals, Victoria BC" },
-  description: 'Homemade Italian meals ready to heat and serve: lasagnes, pot pies, soups, pasta and desserts, with delivery anywhere in Victoria, BC.',
+  description: `Ready-made Italian meals from Chef Paul Silletta: lasagnes, pot pies, soups, pasta and desserts. Delivery is a flat ${GUIDOS_DELIVERY_FEE} anywhere in Greater Victoria, BC.`,
   openGraph: {
     url: '/guidos',
     siteName: "Guido's Gourmet",
     locale: 'en_CA',
     type: 'website',
-    images: [{ url: '/og/og-guidos.jpg', width: 1200, height: 630, alt: "Guido's Gourmet, ready-made Italian meals in Victoria BC" }],
+    images: [{ url: '/og/og-guidos.jpg', width: 1200, height: 630, alt: 'Chef Paul Silletta finishing a plate with red wine reduction' }],
   },
 };
 
@@ -48,9 +48,9 @@ function whereToBuyLine(stockists: Stockist[]) {
     : counted.every(inGreaterVictoria)
       ? ' around Victoria'
       : counted.some(inGreaterVictoria)
-        ? ' in Victoria and beyond'
+        ? ' in and around Victoria'
         : ' outside Victoria';
-  const line = parts.map((p) => p.text).join(' and ') + where + '.';
+  const line = parts.map((p) => p.text).join(' and ') + where;
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
@@ -93,8 +93,8 @@ export default async function GuidosPage() {
   const hasStockists = stockists.length > 0;
 
   const howToGet = hasStockists
-    ? 'Order online for delivery or pickup, or find us at the shops and restaurants below.'
-    : 'Order online and we deliver anywhere in Victoria, or arrange a pickup from our kitchen in Esquimalt.';
+    ? 'Order online for delivery or pickup, or buy them at the shops and restaurants listed below.'
+    : 'Order online for delivery in Greater Victoria or pickup in Esquimalt.';
 
   return (
     <div>
@@ -108,7 +108,7 @@ export default async function GuidosPage() {
 
       {/* Header in the catering pages' grammar, with the tricolour as the one signature */}
       <header className="container" style={{ paddingTop: 'calc(80px + 3vw)', paddingBottom: 'clamp(2rem, 4vw, 4rem)' }}>
-        <div className="menu-index" style={{ marginBottom: '2rem' }}>Ready-Made Italian Meals &middot; Victoria BC</div>
+        <div className="menu-index" style={{ marginBottom: '2rem' }}>Ready-made Italian meals</div>
         <h1 className="haus-display" style={{ textTransform: 'uppercase' }}>
           Guido&apos;s<br />Gourmet
         </h1>
@@ -117,19 +117,18 @@ export default async function GuidosPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', marginTop: '4rem', alignItems: 'center' }}>
           <div>
             <h2 className="noire-serif" style={{ marginBottom: '2rem' }}>
-              Dinner from our kitchen, ready to heat and serve.
+              Lasagnes, pot pies, soups, pasta and desserts
             </h2>
             <p style={{ fontSize: 'var(--text-body)', opacity: 0.8, marginBottom: '1.5rem', lineHeight: 1.7, maxWidth: '52ch' }}>
-              We started in a family kitchen. Seventeen years later, the recipes are the same and the portions are
-              bigger. Lasagnes, pot pies, soups, pasta and desserts, all made fresh by Chef Paul Silletta from recipes
-              passed down through his family.
+              Chef Paul Silletta makes the meals fresh in our Esquimalt kitchen, from his family&apos;s recipes. You heat
+              them at home; reheating instructions come with every order.
             </p>
             <p style={{ fontSize: 'var(--text-body)', opacity: 0.8, marginBottom: '2rem', lineHeight: 1.7, maxWidth: '52ch' }}>
               {howToGet}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <Link href="/guidos/order" className="btn-solid">Order Now</Link>
-              <Link href="/guidos#stockists" className="btn-outline">Where to Buy</Link>
+              <Link href="/guidos/order" className="btn-solid">Order</Link>
+              <Link href="/guidos#stockists" className="btn-outline">Where to buy</Link>
             </div>
           </div>
           <div className="shape-editorial-tall" style={{ position: 'relative', width: '100%' }}>
@@ -154,29 +153,26 @@ export default async function GuidosPage() {
         aria-labelledby="g-where-title"
         style={{ marginTop: 'clamp(2rem, 4vw, 4rem)', scrollMarginTop: 'calc(var(--banner-height) + var(--nav-height) + 24px)' }}
       >
-        <div className="menu-index" style={{ marginBottom: '2rem' }}>Where to Buy</div>
+        <div className="menu-index" style={{ marginBottom: '2rem' }}>Where to buy</div>
         <h2 id="g-where-title" className="noire-serif" style={{ maxWidth: '22em', textWrap: 'balance', marginBottom: '1.5rem' }}>
-          {hasStockists ? whereToBuyLine(stockists) : 'From our kitchen in Esquimalt, by appointment, or delivered to your door.'}
+          {hasStockists ? whereToBuyLine(stockists) : 'At our kitchen in Esquimalt, by appointment'}
         </h2>
         <p style={{ fontSize: 'var(--text-body)', opacity: 0.7, maxWidth: '52ch', lineHeight: 1.7, marginBottom: 'clamp(2.5rem, 5vw, 3.5rem)' }}>
           {hasStockists
             ? `Or pick up from our kitchen in ${SITE.locality}, by appointment.`
-            : `Order online and we deliver anywhere in Victoria for a flat ${GUIDOS_DELIVERY_FEE}. Pickup is by appointment; Paul arranges a time when he confirms your order.`}
+            : 'Order online first. Paul sets a pickup time with you when he confirms the order.'}
         </p>
         <StockistMap stockists={stockists} />
       </section>
 
-      {/* Delivery and pickup, on the deep green block */}
+      {/* Delivery, on the deep green block */}
       <section className="g-block spacer-massive">
         <div className="container" style={{ textAlign: 'center', maxWidth: '720px' }}>
-          <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2rem' }}>Delivery and Pickup</div>
-          <h2 className="noire-serif" style={{ color: 'var(--clr-oat)', marginBottom: '1.5rem' }}>
-            Flat rate {GUIDOS_DELIVERY_FEE} anywhere in Victoria.
+          <div className="menu-index" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '2rem' }}>Delivery</div>
+          <h2 className="noire-serif" style={{ color: 'var(--clr-oat)', marginBottom: '2.5rem' }}>
+            {GUIDOS_DELIVERY_FEE} delivery anywhere in Greater Victoria
           </h2>
-          <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '0.4rem' }}>Pickup by appointment.</p>
-          <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '2rem' }}>{SITE.addressShort}.</p>
-          <p className="g-tagline">When your hunger speaks Italian!</p>
-          <Link href="/guidos/order" className="btn-outline btn-outline--inverse">Order Now</Link>
+          <Link href="/guidos/order" className="btn-outline btn-outline--inverse">Order</Link>
         </div>
       </section>
     </div>

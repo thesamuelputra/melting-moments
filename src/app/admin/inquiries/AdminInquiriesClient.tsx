@@ -17,6 +17,7 @@ import {
   type ActionResult,
   type InquiryStatus,
 } from './actions';
+import { eventTypeLabel, guestCountLabel } from '@/lib/inquiry-options';
 
 const INQUIRY_STATUSES = ['new', 'contacted', 'booked', 'declined', 'archived'] as const;
 
@@ -162,7 +163,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
         toast.success(`Status set to ${statusLabel(status)}`);
       } else {
         patchInquiry(id, previous);
-        reportFailure(res, 'Failed to update status. Change reverted');
+        reportFailure(res, 'Could not change the status. Check your connection and try again.');
       }
     },
     [inquiries, pendingIds, patchInquiry, markPending, unmarkPending, reportFailure, toast]
@@ -188,7 +189,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
         toast.success(`Inquiry restored to ${statusLabel(res.restoredStatus)}`);
       } else {
         patchInquiry(id, previous);
-        reportFailure(res, 'Failed to restore inquiry. Change reverted');
+        reportFailure(res, 'Could not restore the inquiry. Check your connection and try again.');
       }
     },
     [inquiries, pendingIds, patchInquiry, markPending, unmarkPending, reportFailure, toast]
@@ -216,7 +217,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
           next.splice(Math.min(index, next.length), 0, row);
           return next;
         });
-        reportFailure(res, 'Failed to delete inquiry. Row restored');
+        reportFailure(res, 'Could not delete the inquiry. Check your connection and try again.');
       }
     },
     [inquiries, reportFailure, toast]
@@ -237,13 +238,13 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
       patchInquiry(id, { adminNotes: sent });
       setNotesSavedOnce(true);
     } else {
-      reportFailure(res, 'Failed to save notes');
+      reportFailure(res, 'Could not save the notes. Check your connection and try again.');
     }
   }, [selected, notesSaving, notesDraft, patchInquiry, reportFailure]);
 
   // CSV export includes admin notes; every cell is formula-injection safe.
   const exportCSV = useCallback(() => {
-    const headers = ['Name', 'Email', 'Phone', 'Event Type', 'Guest Count', 'Date', 'Venue', 'Status', 'Customer Notes', 'Admin Notes', 'Submitted'];
+    const headers = ['Name', 'Email', 'Phone', 'Event type', 'Guests', 'Event date', 'Venue', 'Status', 'Customer notes', 'Admin notes', 'Submitted'];
     const rows = inquiries.map((i) => [
       i.name, i.email, i.phone, i.eventType, i.guestCount,
       i.date, i.venue, i.status, i.notes, i.adminNotes,
@@ -319,9 +320,9 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
             <thead>
               <tr>
                 <th>Contact</th>
-                <th>Event Type</th>
+                <th>Event type</th>
                 <th>Guests</th>
-                <th>Event Date</th>
+                <th>Event date</th>
                 <th>Submitted</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -331,7 +332,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: 'var(--clr-charcoal)' }}>
-                    No inquiries found.
+                    No inquiries here. Requests from the contact form start with the status New.
                   </td>
                 </tr>
               )}
@@ -355,8 +356,8 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
                       <div className="admin-table__name">{inq.name}</div>
                       <div className="admin-table__email">{inq.email}</div>
                     </td>
-                    <td style={{ textTransform: 'capitalize' }}>{inq.eventType}</td>
-                    <td>{inq.guestCount || '-'}</td>
+                    <td>{eventTypeLabel(inq.eventType)}</td>
+                    <td>{inq.guestCount ? guestCountLabel(inq.guestCount) : '-'}</td>
                     <td>{inq.date ? new Date(inq.date + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}</td>
                     <td
                       style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.45)' }}
@@ -398,7 +399,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
                             className="admin-btn admin-btn--sm"
                             onClick={() => void handleRestore(inq.id)}
                             disabled={rowPending}
-                            title={`Restore to ${inq.archivedFromStatus && isInquiryStatus(inq.archivedFromStatus) ? inq.archivedFromStatus : 'new'}`}
+                            title={`Restore to ${statusLabel(inq.archivedFromStatus && isInquiryStatus(inq.archivedFromStatus) ? inq.archivedFromStatus : 'new')}`}
                           >
                             Restore
                           </button>
@@ -422,18 +423,18 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
           trigger row on close, Escape/overlay handling, dirty-close confirm). */}
       <SlidePanel
         open={selected !== null}
-        title="Inquiry Detail"
+        title="Inquiry details"
         dirty={notesDirty && !notesSaving}
         onClose={() => setSelectedId(null)}
         footer={
           selected ? (
             <>
               <a
-                href={`mailto:${selected.email}?subject=Re: Your ${selected.eventType} inquiry, Melting Moments Catering`}
+                href={`mailto:${selected.email}?subject=Re: Your inquiry to Melting Moments Catering`}
                 className="admin-btn admin-btn--sm"
                 style={{ textDecoration: 'none' }}
               >
-                Reply via Email
+                Reply by email
               </a>
               <button
                 className="admin-btn admin-btn--sm admin-btn--danger"
@@ -476,7 +477,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
                     onClick={() => void handleRestore(selected.id)}
                     disabled={pendingIds.has(selected.id)}
                   >
-                    Restore to {selected.archivedFromStatus && isInquiryStatus(selected.archivedFromStatus) ? selected.archivedFromStatus : 'new'}
+                    Restore to {statusLabel(selected.archivedFromStatus && isInquiryStatus(selected.archivedFromStatus) ? selected.archivedFromStatus : 'new')}
                   </button>
                 )}
                 {pendingIds.has(selected.id) && (
@@ -488,14 +489,14 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
             {/* Admin notes: editable, autosaves on blur */}
             <div style={{ marginBottom: '1.5rem' }}>
               <TextAreaField
-                label="Admin Notes"
+                label="Admin notes"
                 value={notesDraft}
                 onChange={setNotesDraft}
                 onBlur={() => void handleSaveNotes()}
                 maxLength={5000}
                 rows={4}
                 placeholder="Internal notes about this inquiry…"
-                help="Only visible in the admin. Autosaves when you click away."
+                help="These stay in the admin and save when you click away."
               />
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.35rem' }}>
                 <button
@@ -503,7 +504,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
                   onClick={() => void handleSaveNotes()}
                   disabled={notesSaving || !notesDirty}
                 >
-                  {notesSaving ? 'Saving…' : 'Save Notes'}
+                  {notesSaving ? 'Saving…' : 'Save notes'}
                 </button>
                 <span aria-live="polite" style={{ fontSize: '0.72rem', color: notesDirty && !notesSaving ? '#B45309' : 'rgba(0,0,0,0.4)' }}>
                   {notesIndicator}
@@ -514,7 +515,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
             {/* Customer submission: read-only, visually separated */}
             <div style={{ background: '#FAFAF8', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '8px', padding: '1rem 1.1rem' }}>
               <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(0,0,0,0.45)', fontWeight: 600, marginBottom: '1rem' }}>
-                Customer Submission (read-only)
+                From the contact form
               </div>
 
               <div className="admin-modal__field">
@@ -538,18 +539,18 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="admin-modal__field">
-                  <div className="admin-modal__label">Event Type</div>
-                  <div className="admin-modal__value" style={{ textTransform: 'capitalize' }}>{selected.eventType}</div>
+                  <div className="admin-modal__label">Event type</div>
+                  <div className="admin-modal__value">{eventTypeLabel(selected.eventType)}</div>
                 </div>
                 <div className="admin-modal__field">
                   <div className="admin-modal__label">Guests</div>
-                  <div className="admin-modal__value">{selected.guestCount || '-'}</div>
+                  <div className="admin-modal__value">{selected.guestCount ? guestCountLabel(selected.guestCount) : '-'}</div>
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="admin-modal__field">
-                  <div className="admin-modal__label">Event Date</div>
+                  <div className="admin-modal__label">Event date</div>
                   <div className="admin-modal__value">
                     {selected.date ? new Date(selected.date + 'T00:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' }) : '-'}
                   </div>
@@ -561,8 +562,8 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
               </div>
 
               <div className="admin-modal__field">
-                <div className="admin-modal__label">Details from Customer</div>
-                <div className="admin-modal__value" style={{ lineHeight: 1.6 }}>{selected.notes || 'No additional details provided.'}</div>
+                <div className="admin-modal__label">Customer notes</div>
+                <div className="admin-modal__value" style={{ lineHeight: 1.6 }}>{selected.notes || 'None'}</div>
               </div>
 
               <div className="admin-modal__field" style={{ marginBottom: 0 }}>
@@ -580,7 +581,7 @@ export default function AdminInquiriesClient({ initialInquiries }: { initialInqu
       <ConfirmDialog
         open={deleteConfirmId !== null}
         title="Delete inquiry?"
-        body="This permanently removes the inquiry, including its admin notes. This cannot be undone."
+        body="The inquiry and its admin notes will be deleted. This can't be undone."
         confirmLabel="Delete"
         destructive
         onConfirm={() => {

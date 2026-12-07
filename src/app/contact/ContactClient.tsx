@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useId } from 'react';
+import { EVENT_TYPE_OPTIONS, GUEST_COUNT_OPTIONS } from '@/lib/inquiry-options';
 
 type ContactInfo = {
   name: string;
@@ -111,7 +112,7 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === 1 && !formData.eventType) { setStep1Error('Please select an event type to continue.'); return; }
+    if (step === 1 && !formData.eventType) { setStep1Error('Choose an event type first.'); return; }
     setStep1Error(''); setError(''); setStep(step + 1);
   };
 
@@ -121,14 +122,14 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
     try {
       const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
       if (res.status === 429) {
-        setError(`We've received a lot of requests just now. Please wait a minute and try again, or call us at ${contactInfo.phone}.`);
+        setError(`This form has been sent too many times from your connection. Please wait a minute and try again, or call us at ${contactInfo.phone}.`);
         return;
       }
       if (!res.ok) throw new Error('Failed to submit');
       setStep(4);
     } catch (err) {
       console.error(err);
-      setError(`We were unable to process your request. Please try again, or contact us directly at ${contactInfo.email}.`);
+      setError(`Your request wasn't sent. Please try again, or email us at ${contactInfo.email}.`);
     } finally { setSubmitting(false); }
   };
 
@@ -156,11 +157,11 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
 
           {/* LEFT COLUMN: dynamic from Settings */}
           <div>
-            <div className="menu-index" style={{ marginBottom: '2rem' }}>{"Let's Talk"}</div>
-            <h1 className="haus-display" style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', marginBottom: '3rem' }}>CONTACT</h1>
+            <div className="menu-index" style={{ marginBottom: '2rem' }}>Melting Moments Catering</div>
+            <h1 className="haus-display" style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', marginBottom: '3rem', textTransform: 'uppercase' }}>Contact</h1>
             <div style={{ display: 'grid', gap: '3rem' }}>
               <div>
-                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Mailing Address</h2>
+                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Mailing address</h2>
                 <p style={{ fontSize: 'var(--text-body)', opacity: 0.7, marginTop: '1rem', lineHeight: 1.6 }}>
                   {contactInfo.name}<br />
                   {contactInfo.businessName}<br />
@@ -168,7 +169,7 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
                 </p>
               </div>
               <div>
-                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Direct Line</h2>
+                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Phone and email</h2>
                 <p style={{ fontSize: 'var(--text-body)', opacity: 0.7, marginTop: '1rem', lineHeight: 1.6 }}>
                   Ph: <a href={`tel:${contactInfo.phoneRaw}`} style={{ textDecoration: 'underline' }}>{contactInfo.phone}</a><br />
                   <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{contactInfo.website.replace(/^https?:\/\//, '')}</a><br />
@@ -176,10 +177,10 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
                 </p>
               </div>
               <div>
-                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Socials</h2>
+                <h2 className="noire-serif" style={{ fontSize: 'var(--text-secondary)' }}>Facebook and map</h2>
                 <p style={{ fontSize: 'var(--text-body)', opacity: 0.7, marginTop: '1rem', lineHeight: 1.6 }}>
                   <a href="https://www.facebook.com/MeltingMomentsCatering" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>Facebook: Melting Moments Catering</a><br />
-                  <a href="https://www.google.ca/maps/@48.4304115,-123.4182687,17z?hl=en" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>View Map Location</a>
+                  <a href="https://www.google.ca/maps/@48.4304115,-123.4182687,17z?hl=en" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>View on Google Maps</a>
                 </p>
               </div>
             </div>
@@ -191,66 +192,66 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
 
             {step === 1 && (
               <form onSubmit={handleNext} style={{ animation: 'fadeIn 0.5s ease forwards' }}>
-                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 01 / 03</div>
-                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[1] = el; }} style={{ marginBottom: '2rem' }}>Event Details</h2>
+                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 1 of 3</div>
+                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[1] = el; }} style={{ marginBottom: '2rem' }}>Event details</h2>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span id="event-type-label" style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Event Type *</span>
+                  <span id="event-type-label" style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Event type *</span>
                   <CustomSelect labelId="event-type-label" required value={formData.eventType} onChange={(val) => { setFormData({...formData, eventType: val}); setStep1Error(''); }} placeholder="Select event type"
-                    options={[{ value: "wedding", label: "Wedding" }, { value: "event", label: "Event" }, { value: "ready-made", label: "Ready-Made Meals (Guido's)" }, { value: "other", label: "General Inquiry" }]} />
+                    options={EVENT_TYPE_OPTIONS} />
                   {step1Error && <div role="alert" style={{ color: '#B91C1C', fontSize: '0.85rem', marginTop: '0.5rem', animation: 'fadeIn 0.3s ease' }}>{step1Error}</div>}
                 </label>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span id="guest-count-label" style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Estimated Guests</span>
-                  <CustomSelect labelId="guest-count-label" value={formData.guestCount} onChange={(val) => setFormData({...formData, guestCount: val})} placeholder="Select guest count..."
-                    options={[{ value: "under50", label: "Under 50" }, { value: "50-100", label: "50 - 100" }, { value: "100-250", label: "100 - 250" }, { value: "250+", label: "250+" }]} />
+                  <span id="guest-count-label" style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Number of guests</span>
+                  <CustomSelect labelId="guest-count-label" value={formData.guestCount} onChange={(val) => setFormData({...formData, guestCount: val})} placeholder="Select guest count"
+                    options={GUEST_COUNT_OPTIONS} />
                 </label>
-                <button type="submit" className="btn-solid" style={{ width: '100%', marginTop: '2rem' }}>Next Step</button>
+                <button type="submit" className="btn-solid" style={{ width: '100%', marginTop: '2rem' }}>Next</button>
                 <p style={{ textAlign: 'center', fontSize: '0.78rem', opacity: 0.55, marginTop: '1.25rem', lineHeight: 1.6 }}>
-                  Chef Paul personally replies within one business day.<br />
-                  Prefer to talk? Call <a href={`tel:${contactInfo.phoneRaw}`} style={{ textDecoration: 'underline' }}>{contactInfo.phone}</a>
+                  Chef Paul replies within one business day.<br />
+                  You can also call <a href={`tel:${contactInfo.phoneRaw}`} style={{ textDecoration: 'underline' }}>{contactInfo.phone}</a>.
                 </p>
               </form>
             )}
 
             {step === 2 && (
               <form onSubmit={handleNext} style={{ animation: 'fadeIn 0.5s ease forwards' }}>
-                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 02 / 03</div>
-                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[2] = el; }} style={{ marginBottom: '2rem' }}>Date &amp; Venue</h2>
+                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 2 of 3</div>
+                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[2] = el; }} style={{ marginBottom: '2rem' }}>Date and venue</h2>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Event Date</span>
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Event date *</span>
                   <input type="date" required min={minDate} value={formData.date} onChange={(e) => setFormData({...formData, date: e.target.value})} style={inputStyle} />
                 </label>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Venue / Location (Optional)</span>
-                  <input type="text" maxLength={300} placeholder="e.g. Victoria Conference Centre" value={formData.venue} onChange={(e) => setFormData({...formData, venue: e.target.value})} style={inputStyle} />
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Venue (optional)</span>
+                  <input type="text" maxLength={300} placeholder="Victoria Conference Centre" value={formData.venue} onChange={(e) => setFormData({...formData, venue: e.target.value})} style={inputStyle} />
                 </label>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
                   <button type="button" onClick={() => setStep(1)} className="btn-outline" style={{ flex: 1, padding: 'clamp(1rem, 2vw, 1.2rem) 1rem' }}>Back</button>
-                  <button type="submit" className="btn-solid" style={{ flex: 2, padding: 'clamp(1rem, 2vw, 1.2rem) 1rem' }}>Next Step</button>
+                  <button type="submit" className="btn-solid" style={{ flex: 2, padding: 'clamp(1rem, 2vw, 1.2rem) 1rem' }}>Next</button>
                 </div>
               </form>
             )}
 
             {step === 3 && (
               <form onSubmit={handleSubmit} style={{ animation: 'fadeIn 0.5s ease forwards' }}>
-                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 03 / 03</div>
-                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[3] = el; }} style={{ marginBottom: '2rem' }}>Your Information</h2>
+                <div className="menu-index" style={{ marginBottom: '1rem' }}>Step 3 of 3</div>
+                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[3] = el; }} style={{ marginBottom: '2rem' }}>Your details</h2>
                 <input type="text" name="website" value={formData.website} onChange={(e) => setFormData({...formData, website: e.target.value})} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Full Name *</span>
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Full name *</span>
                   <input type="text" required maxLength={200} autoComplete="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} style={inputStyle} />
                 </label>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Email Address *</span>
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Email address *</span>
                   <input type="email" required autoComplete="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} style={inputStyle} />
                 </label>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Phone Number (Optional)</span>
-                  <input type="tel" autoComplete="tel" placeholder="e.g. 250-555-0123" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} style={inputStyle} />
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Phone number (optional)</span>
+                  <input type="tel" autoComplete="tel" placeholder="250-555-0123" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} style={inputStyle} />
                 </label>
                 <label style={{ display: 'block', marginBottom: '1.5rem' }}>
-                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Additional Details (Optional)</span>
-                  <textarea rows={4} maxLength={2000} placeholder="Dietary needs, theme preferences, budget range, etc." value={formData.details} onChange={(e) => setFormData({...formData, details: e.target.value})} style={{ ...inputStyle, resize: 'vertical' as const }} />
+                  <span style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.62, marginBottom: '0.5rem' }}>Notes (optional)</span>
+                  <textarea rows={4} maxLength={2000} placeholder="Dietary needs, budget, menu ideas" value={formData.details} onChange={(e) => setFormData({...formData, details: e.target.value})} style={{ ...inputStyle, resize: 'vertical' as const }} />
                 </label>
                 {error && (
                   <div role="alert" style={{ padding: '1rem', backgroundColor: 'rgba(185,28,28,0.05)', border: '1px solid rgba(185,28,28,0.2)', color: '#B91C1C', fontSize: '0.85rem', lineHeight: 1.5, marginBottom: '1rem', animation: 'fadeIn 0.3s ease' }}>
@@ -260,7 +261,7 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
                   <button type="button" onClick={() => setStep(2)} className="btn-outline" disabled={submitting} style={{ flex: 1, padding: 'clamp(1rem, 2vw, 1.2rem) 1rem' }}>Back</button>
                   <button type="submit" className="btn-solid" style={{ flex: 2, padding: 'clamp(1rem, 2vw, 1.2rem) 1rem', opacity: submitting ? 0.7 : 1, cursor: submitting ? 'wait' : 'pointer' }} disabled={submitting}>
-                    {submitting ? 'Sending…' : 'Get a Quote'}
+                    {submitting ? 'Sending…' : 'Send request'}
                   </button>
                 </div>
               </form>
@@ -268,10 +269,9 @@ export default function ContactClient({ contactInfo }: { contactInfo: ContactInf
 
             {step === 4 && (
               <div style={{ animation: 'fadeIn 0.8s ease forwards', textAlign: 'center', padding: '4rem 0' }}>
-                <div className="shape-circle" style={{ width: '80px', height: '80px', backgroundColor: 'var(--clr-ink)', margin: '0 auto 2rem auto', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '2rem' }}>✓</div>
-                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[4] = el; }} style={{ marginBottom: '1rem' }}>Request Received</h2>
+                <h2 className="noire-serif" tabIndex={-1} ref={(el) => { headingRefs.current[4] = el; }} style={{ marginBottom: '1rem' }}>Request received</h2>
                 <p style={{ opacity: 0.7, maxWidth: '32ch', margin: '0 auto', marginBottom: '0.5rem' }}>
-                  Thank you, {(formData.name.trim().split(' ')[0]) || 'there'}. Chef Paul will personally reply within one business day.
+                  Thank you, {(formData.name.trim().split(' ')[0]) || 'there'}. Chef Paul will reply within one business day.
                 </p>
                 <p style={{ opacity: 0.5, fontSize: '0.8rem' }}>We&apos;ll be in touch at {formData.email}.</p>
               </div>

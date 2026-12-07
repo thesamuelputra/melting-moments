@@ -44,9 +44,9 @@ function isValidImageRef(image: string): boolean {
 
 function validateSizes(sizes: SizeInput[]): string | null {
   for (const size of sizes) {
-    if (!size.label.trim()) return 'Every size needs a label';
+    if (!size.label.trim()) return 'Every size needs a name';
     if (!Number.isFinite(size.price) || size.price <= 0) {
-      return 'Every size price must be greater than 0';
+      return 'Every size needs a price above 0';
     }
   }
   return null;
@@ -65,14 +65,14 @@ export async function addGuidosProduct(input: ProductCreateInput): Promise<Actio
   if (!input.name.trim()) return invalid('Name is required');
   if (!input.category.trim()) return invalid('Category is required');
   if (!Number.isFinite(input.priceFrom) || input.priceFrom < 0) {
-    return invalid('Enter a valid "from" price');
+    return invalid('Enter a price of 0 or more');
   }
   if (input.sizes !== undefined) {
     const sizeError = validateSizes(input.sizes);
     if (sizeError) return invalid(sizeError);
   }
   if (input.image !== undefined && !isValidImageRef(input.image)) {
-    return invalid('Image must be a site path (/...) or an https:// URL');
+    return invalid('The image must be a path starting with / or a link starting with https://');
   }
 
   try {
@@ -90,7 +90,7 @@ export async function addGuidosProduct(input: ProductCreateInput): Promise<Actio
     invalidateProductCaches();
     return { success: true, id: id as string };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not add the product' };
+    return { success: false, error: 'failed', message: 'Could not add the product. Try again.' };
   }
 }
 
@@ -102,14 +102,14 @@ export async function updateGuidosProduct(id: string, patch: ProductPatchInput):
   if (patch.name !== undefined && !patch.name.trim()) return invalid('Name is required');
   if (patch.category !== undefined && !patch.category.trim()) return invalid('Category is required');
   if (patch.priceFrom !== undefined && (!Number.isFinite(patch.priceFrom) || patch.priceFrom < 0)) {
-    return invalid('Enter a valid "from" price');
+    return invalid('Enter a price of 0 or more');
   }
   if (patch.sizes !== undefined && patch.sizes !== null) {
     const sizeError = validateSizes(patch.sizes);
     if (sizeError) return invalid(sizeError);
   }
   if (patch.image !== undefined && patch.image !== null && !isValidImageRef(patch.image)) {
-    return invalid('Image must be a site path (/...) or an https:// URL');
+    return invalid('The image must be a path starting with / or a link starting with https://');
   }
 
   // Partial-patch semantics: only send fields the caller explicitly set;
@@ -136,7 +136,7 @@ export async function updateGuidosProduct(id: string, patch: ProductPatchInput):
     invalidateProductCaches();
     return { success: true, id };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not save the product' };
+    return { success: false, error: 'failed', message: 'Could not save the product. Try again.' };
   }
 }
 
@@ -153,7 +153,7 @@ export async function deleteGuidosProduct(id: string): Promise<ActionResult> {
     invalidateProductCaches();
     return { success: true };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not delete the product' };
+    return { success: false, error: 'failed', message: 'Could not delete the product. Try again.' };
   }
 }
 
@@ -173,6 +173,6 @@ export async function reorderGuidosProducts(category: string, ids: string[]): Pr
     invalidateProductCaches();
     return { success: true };
   } catch {
-    return { success: false, error: 'failed', message: 'Could not save the new order' };
+    return { success: false, error: 'failed', message: 'Could not save the new order. Try again.' };
   }
 }

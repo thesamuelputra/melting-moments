@@ -6,7 +6,7 @@ import { registerDirtyListener } from '../AdminLayoutClient';
 /**
  * While `dirty` is true:
  * - registers with the admin shell's dirty registry (sidebar/breadcrumb nav shows
- *   the "Unsaved Changes" confirmation before navigating away);
+ *   the unsaved-changes confirmation before navigating away);
  * - adds a `beforeunload` handler so refresh/tab-close also warn.
  */
 export function useDirtyGuard(dirty: boolean): void {

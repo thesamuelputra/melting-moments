@@ -70,7 +70,7 @@ export async function createTestimonial(data: {
     invalidateTestimonialCaches();
     return { success: true, id: id as string };
   } catch {
-    return failed('Could not save the testimonial');
+    return failed('Could not add the testimonial. Try again.');
   }
 }
 
@@ -141,7 +141,7 @@ export async function updateTestimonial(
     invalidateTestimonialCaches();
     return { success: true };
   } catch {
-    return failed('Could not update the testimonial');
+    return failed('Could not save the testimonial. Try again.');
   }
 }
 
@@ -157,7 +157,7 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
     invalidateTestimonialCaches();
     return { success: true };
   } catch {
-    return failed('Could not delete the testimonial');
+    return failed('Could not delete the testimonial. Try again.');
   }
 }
 
@@ -176,6 +176,6 @@ export async function reorderTestimonials(ids: string[]): Promise<ActionResult> 
     invalidateTestimonialCaches();
     return { success: true };
   } catch {
-    return failed('Could not save the new order');
+    return failed('Could not save the new order. Try again.');
   }
 }

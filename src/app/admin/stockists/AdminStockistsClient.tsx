@@ -124,7 +124,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
   const fail = (res: Failure, fallback: string) => {
     if (res.error === 'unauthorized') {
       setSessionExpired(true);
-      toast.error('Session expired, log in again');
+      toast.error('Session expired. Log in again.');
     } else {
       toast.error(res.message ?? fallback);
     }
@@ -162,7 +162,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
 
   const hasPin = draft.lat !== null && draft.lng !== null;
   const websiteOk = normaliseWebsite(draft.website).ok;
-  const websiteError = websiteTouched && !websiteOk ? 'That does not look like a web address, or it is too long. Try something like theirshop.ca' : undefined;
+  const websiteError = websiteTouched && !websiteOk ? 'That does not look like a web address, or it is too long. An address like theirshop.ca works.' : undefined;
   const canSave = draft.name.trim() !== '' && draft.address.trim() !== '' && hasPin && websiteOk;
 
   const runSearch = async () => {
@@ -177,7 +177,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
       setMatches(res.matches);
     } else {
       setMatches(null);
-      fail(res, 'The address search did not work');
+      fail(res, 'The address search did not work. Check your connection and try again.');
     }
   };
 
@@ -214,12 +214,12 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
       if (res.success && res.id) {
         const realId = res.id;
         setItems((prev) => prev.map((s) => (s.id === tempId ? { ...s, id: realId } : s)));
-        toast.success('Stockist added. It is on the map now');
+        toast.success('Stockist added to the map');
       } else {
         setItems((prev) => prev.filter((s) => s.id !== tempId));
         // Reopen with the typed draft intact so nothing is lost
         setPanel((current) => current ?? { mode: 'create' });
-        fail(res.success ? REQUEST_FAILED : res, 'Failed to add the stockist');
+        fail(res.success ? REQUEST_FAILED : res, 'Could not add the stockist. Check your connection and try again.');
       }
       setSaving(false);
       end();
@@ -238,7 +238,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
       setItems((prev) => prev.map((s) => (s.id === original.id ? original : s)));
       // Reopen with the edits still in the form, so nothing typed is lost
       setPanel((current) => current ?? { mode: 'edit', stockist: original });
-      fail(res, 'Failed to update the stockist. Your changes are still in the form');
+      fail(res, 'Could not save the stockist. Your changes are still in the form, so you can try again.');
     }
     setPending(original.id, false);
     setSaving(false);
@@ -255,7 +255,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
     const res = await setStockistVisible(item.id, !item.isActive).catch(() => REQUEST_FAILED);
     if (!res.success) {
       setItems((prev) => prev.map((s) => (s.id === item.id ? { ...s, isActive: item.isActive } : s)));
-      fail(res, 'Failed to change visibility, reverted');
+      fail(res, 'Could not change the visibility. Check your connection and try again.');
     }
     setPending(item.id, false);
     end();
@@ -276,7 +276,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
         next.splice(Math.min(index, next.length), 0, item);
         return next;
       });
-      fail(res, 'Failed to delete the stockist, restored');
+      fail(res, 'Could not delete the stockist. Check your connection and try again.');
     }
     end();
   };
@@ -292,7 +292,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
       });
       toast.success('Order saved');
     } else {
-      fail(res, 'Failed to save order, reverted');
+      fail(res, 'Could not save the new order. Check your connection and try again.');
     }
     end();
     return res.success;
@@ -315,9 +315,9 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
           }}
         >
           <span style={{ fontSize: '0.82rem', color: '#B91C1C', fontWeight: 500 }}>
-            Your admin session has expired. Changes are no longer being saved.
+            Session expired. Log in again to keep editing.
           </span>
-          <a href="/admin-login" className="admin-btn admin-btn--sm" style={{ flexShrink: 0 }}>Log in again</a>
+          <a href="/admin-login" className="admin-btn admin-btn--sm" style={{ flexShrink: 0 }}>Log in</a>
         </div>
       )}
 
@@ -330,7 +330,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
               <code style={{ background: 'rgba(0,0,0,0.04)', padding: '0.1rem 0.3rem', borderRadius: '3px' }}>/guidos</code>
             </p>
             <a href="/guidos#stockists" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.72rem', color: 'rgba(0,0,0,0.35)', textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-              View live →
+              View page →
             </a>
           </div>
           {items.length > 1 && (
@@ -342,27 +342,27 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
           <div role="status">
             {items.length > 0 && items.every((s) => !s.isActive) && (
               <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.55)', marginTop: '0.2rem' }}>
-                No stockist is visible, so the Where to Buy section is off the Guido&apos;s page until you show one again.
+                No stockist is visible, so the Where to buy section on the Guido&apos;s page shows only the kitchen until you show one again.
               </p>
             )}
           </div>
         </div>
         {!cmsUnreachable && (
-          <button className="admin-btn admin-btn--primary" onClick={openCreate} disabled={saving}>+ Add Stockist</button>
+          <button className="admin-btn admin-btn--primary" onClick={openCreate} disabled={saving}>+ Add stockist</button>
         )}
       </div>
 
       {cmsUnreachable ? (
         <EmptyState
-          title="CMS temporarily unreachable"
-          body="The content database could not be reached. Your stockists are safe. Refresh to try again."
+          title="The stockists did not load"
+          body="The database could not be reached, but the stockists are still saved. Refresh to try again."
           action={<button className="admin-btn admin-btn--primary" onClick={() => router.refresh()}>Refresh</button>}
         />
       ) : items.length === 0 ? (
         <EmptyState
           title="No stockists yet"
-          body="Add each restaurant or grocer that carries Guido's. As soon as you save the first one, a Where to Buy section appears on the Guido's page, with a map that also shows your own kitchen for pickups."
-          action={<button className="admin-btn admin-btn--primary" onClick={openCreate}>+ Add Stockist</button>}
+          body="Add each restaurant or grocer that carries Guido's. Each one you save goes on the map in the Where to buy section of the Guido's page. Until you add one, the map shows only the kitchen."
+          action={<button className="admin-btn admin-btn--primary" onClick={openCreate}>+ Add stockist</button>}
         />
       ) : (
         <SortableList
@@ -393,9 +393,9 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
                     onClick={() => handleToggle(item)}
                     disabled={rowPending}
                     style={{ color: item.isActive ? '#059669' : '#6B7280' }}
-                    title={item.isActive ? 'On the public map. Click to hide' : 'Hidden from the map. Click to show'}
+                    title={item.isActive ? 'On the public map. Click to hide.' : 'Hidden from the map. Click to show.'}
                   >
-                    {item.isActive ? '● Visible' : '○ Hidden'}
+                    {item.isActive ? 'Visible' : 'Hidden'}
                   </button>
                   <button className="admin-btn admin-btn--sm" style={{ color: '#B91C1C' }} onClick={() => setConfirmingDelete(item)} disabled={rowPending}>Delete</button>
                 </div>
@@ -407,7 +407,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
 
       <SlidePanel
         open={panel !== null}
-        title={panel?.mode === 'edit' ? 'Edit Stockist' : 'New Stockist'}
+        title={panel?.mode === 'edit' ? 'Edit stockist' : 'New stockist'}
         dirty={isDirty}
         onClose={() => setPanel(null)}
         footer={
@@ -430,7 +430,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
             onChange={setSearch}
             placeholder="A shop name, or a street address and town"
             maxLength={200}
-            help="Searches OpenStreetMap within the area the map covers. Pick a result to drop the pin."
+            help="Searches OpenStreetMap in the area the map covers. Pick a result to place the pin."
           />
           <button type="submit" className="admin-btn admin-btn--sm" disabled={search.trim().length < 3 || searching} style={{ marginTop: '0.5rem' }}>
             {searching ? 'Searching…' : 'Search'}
@@ -438,7 +438,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
           {matches && (
             <div role="status" style={{ marginTop: '0.75rem' }}>
               {matches.length === 0 ? (
-                <p className="admin-field__help">Nothing found there. Try the street address, or click the map below to place the pin by hand.</p>
+                <p className="admin-field__help">No matches. Try the street address, or click the map below to place the pin by hand.</p>
               ) : (
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.35rem' }}>
                   {matches.map((m, i) => (
@@ -508,7 +508,7 @@ function StockistsManager({ initialStockists }: { initialStockists: Stockist[] |
       <ConfirmDialog
         open={confirmingDelete !== null}
         title="Delete stockist?"
-        body={confirmingDelete ? `“${confirmingDelete.name}” will be removed from the map for good. To take it off the map for now, hide it instead.` : undefined}
+        body={confirmingDelete ? `“${confirmingDelete.name}” will be deleted. This can't be undone. To take it off the map for a while, hide it instead.` : undefined}
         confirmLabel="Delete"
         destructive
         onConfirm={() => { if (confirmingDelete) void handleDelete(confirmingDelete); }}

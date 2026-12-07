@@ -1,7 +1,7 @@
 /**
- * Curated default order of catering menu sections, and the single source of
- * truth shared by the public /menus page and the admin Menu Editor's
- * "Order categories" panel, so both sides agree on what "unset" means.
+ * Default order of the catering menu sections, shared by the public /menus
+ * page and the "Reorder categories" panel on the admin Menus page, so both
+ * sides agree on what "unset" means.
  * Persisted overrides live in the businessSettings key `menu_category_order`.
  */
 export const DEFAULT_CATEGORY_ORDER = [
@@ -22,4 +22,28 @@ export function resolveCategoryOrder(saved: string[], dataCategories: string[]):
   return [...base.filter((c) => known.has(c)), ...unknown].filter(
     (c, i, arr) => arr.indexOf(c) === i
   );
+}
+
+// Names the site shows for the stored category keys.
+const CATEGORY_LABELS = new Map([
+  ['BREADS', 'Breads'],
+  ['ANTIPASTO', 'Antipasto Platters'],
+  ['SALADS', 'Salads'],
+  ['STARCHES', 'Starches'],
+  ['VEGETABLES', 'Vegetables'],
+  ['SEAFOOD', 'Gourmet Mirrors'],
+  ['ENTREES', 'Chef Carved'],
+  ['PACKAGES', 'Buffet Packages'],
+  ['SOIREE', 'Soirée'],
+  ['PEASANO', 'Peasano Dinner'],
+  ['MEXICAN', 'Mexican Fiesta'],
+  ['BBQ', 'BBQ Menus'],
+  ['LUNCH', 'Lunch'],
+  ['BREAKFAST', 'Breakfast'],
+  ['BEVERAGES', 'Beverages'],
+]);
+
+/** A key with no name here shows as stored. */
+export function categoryLabel(category: string): string {
+  return CATEGORY_LABELS.get(category) ?? category;
 }

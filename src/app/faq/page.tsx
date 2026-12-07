@@ -6,10 +6,10 @@ import { JsonLd, breadcrumbList, faqPage } from '@/lib/seo';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  // Layout template appends ' | Melting Moments Catering Victoria BC'.
+  // Layout template appends ' | Melting Moments Catering, Victoria BC'.
   title: 'FAQ',
   description:
-    'Frequently asked questions about catering bookings, tastings, ready-made meal ordering, delivery, and dietary accommodations.',
+    'Answers about booking catering, tastings, staff and rentals, ordering ready-made meals, delivery and dietary needs.',
 };
 
 type PublicFaq = {
@@ -63,7 +63,7 @@ export default async function FAQ() {
         style={{ paddingTop: 'calc(80px + 3vw)', paddingBottom: 'clamp(2rem, 4vw, 4rem)' }}
       >
         <div className="menu-index" style={{ marginBottom: '2rem' }}>
-          Questions
+          Melting Moments and Guido&apos;s Gourmet
         </div>
         <h1 className="haus-display" style={{ textTransform: 'uppercase' }}>
           FAQ

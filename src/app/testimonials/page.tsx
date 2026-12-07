@@ -6,10 +6,10 @@ import { JsonLd, breadcrumbList, reviewNodes } from '@/lib/seo';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  // Layout template appends ' | Melting Moments Catering Victoria BC'.
+  // Layout template appends ' | Melting Moments Catering, Victoria BC'.
   title: 'Testimonials',
   description:
-    'Read what our clients say about their experience with Melting Moments Catering in Victoria, BC.',
+    'Reviews from Melting Moments Catering clients in Victoria, BC.',
 };
 
 /** Only whole-number 1-5 ratings render stars / structured data. */
@@ -39,7 +39,7 @@ export default async function Testimonials() {
         ])}
       />
       <header className="container" style={{ paddingTop: "calc(80px + 3vw)", paddingBottom: "clamp(2rem, 4vw, 4rem)" }}>
-        <div className="menu-index" style={{ marginBottom: "2rem" }}>Kind Words</div>
+        <div className="menu-index" style={{ marginBottom: "2rem" }}>Melting Moments and Guido&apos;s Gourmet</div>
         <h1 className="haus-display" style={{ textTransform: "uppercase" }}>Testimonials</h1>
         <div className="spacer-large">
           <div className="noire-divider"></div>
@@ -65,9 +65,9 @@ export default async function Testimonials() {
         ) : (
           <div style={{ marginTop: '3rem', maxWidth: '55ch' }}>
             <p style={{ fontSize: 'var(--text-body)', opacity: 0.8, lineHeight: 1.7, marginBottom: '2rem' }}>
-              We&apos;re gathering words from recent clients. In the meantime, we&apos;d be glad to tell you about our work directly.
+              We haven&apos;t added any reviews to the site yet.
             </p>
-            <Link href="/contact" className="btn-solid">Get in Touch</Link>
+            <Link href="/contact" className="btn-solid">Contact us</Link>
           </div>
         )}
       </header>

@@ -21,7 +21,7 @@ const TEXT_DEFAULTS = {
   social_instagram: '',
   social_facebook: 'https://www.facebook.com/MeltingMomentsCatering',
   social_google_business: '',
-  business_hours_note: 'Consultations & tastings by appointment',
+  business_hours_note: 'Consultations and tastings by appointment',
 } as const;
 
 type TextKey = keyof typeof TEXT_DEFAULTS;
@@ -66,7 +66,7 @@ function SessionExpiredNotice() {
   );
 }
 
-const JSONLD_HELP = "Feeds the site's structured data (JSON-LD) that search engines read.";
+const JSONLD_HELP = "Visitors don't see this, but search engines read it.";
 
 export default function AdminSettingsClient({ initialSettings }: { initialSettings: Record<string, string> }) {
   const [baseline, setBaseline] = useState<Draft>(() => buildDraft(initialSettings));
@@ -119,9 +119,9 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
         toast.success('Settings saved');
       } else if (res.error === 'unauthorized') {
         setSessionExpired(true);
-        toast.error('Session expired. Log in again');
+        toast.error('Session expired. Log in again.');
       } else {
-        toast.error(('message' in res && res.message) || 'Failed to save settings. Please try again');
+        toast.error(('message' in res && res.message) || 'Could not save the settings. Check your connection and try again.');
       }
     });
   };
@@ -131,19 +131,19 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
       {sessionExpired && <SessionExpiredNotice />}
 
       <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', marginBottom: '1.5rem', padding: '0.75rem', background: 'rgba(0,0,0,0.02)', borderRadius: '6px', lineHeight: 1.5 }}>
-        Changes saved here update the public <strong>Contact</strong> page and the business
-        details search engines read from the site (JSON-LD schema).
+        The business name, owner, address, phone, email and website show on
+        the <strong>Contact</strong> page.
       </p>
 
       {/* Business Profile */}
       <div className="admin-section">
         <div className="admin-section__header">
-          <h3>Business Profile</h3>
+          <h3>Business profile</h3>
         </div>
         <div className="admin-section__body">
           <div style={{ display: 'grid', gap: '1.25rem', opacity: isPending ? 0.7 : 1, transition: 'opacity 0.2s ease' }}>
             <TextField
-              label="Business Name"
+              label="Business name"
               required
               value={draft.name}
               onChange={(v) => setField('name', v)}
@@ -151,7 +151,7 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
               disabled={isPending}
             />
             <TextField
-              label="Owner / Chef"
+              label="Owner"
               value={draft.owner}
               onChange={(v) => setField('owner', v)}
               help="Shown as the contact person on the Contact page."
@@ -224,8 +224,8 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
               label="Hours note"
               value={draft.business_hours_note}
               onChange={(v) => setField('business_hours_note', v)}
-              placeholder="Consultations & tastings by appointment"
-              help={`Short opening-hours note, e.g. 'Consultations & tastings by appointment'. ${JSONLD_HELP}`}
+              placeholder="Consultations and tastings by appointment"
+              help={JSONLD_HELP}
               disabled={isPending}
             />
           </div>
@@ -243,13 +243,13 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
               label="Email on new inquiry"
               checked={draft.emailOnNewInquiry}
               onChange={(checked) => setDraft((prev) => ({ ...prev, emailOnNewInquiry: checked }))}
-              help="Send an email to the owner inbox when a new contact form is submitted. Customers always receive their confirmation email."
+              help="Emails you about each new inquiry, and customers get their confirmation email either way."
               disabled={isPending}
             />
           </div>
           <div style={{ marginTop: '1rem', padding: '0.75rem 1rem', backgroundColor: 'rgba(0,0,0,0.02)', borderLeft: '3px solid rgba(0,0,0,0.15)', fontSize: '0.75rem', color: 'rgba(0,0,0,0.6)', lineHeight: 1.5 }}>
-            Email delivery requires the <code>RESEND_API_KEY</code> environment variable. When it is
-            not configured, no emails are sent regardless of this setting.
+            Emails to you and to customers only go out once the email service is
+            connected to the site.
           </div>
         </div>
       </div>
@@ -262,7 +262,7 @@ export default function AdminSettingsClient({ initialSettings }: { initialSettin
           style={{ padding: '0.7rem 2rem' }}
           disabled={isPending || !dirty}
         >
-          {isPending ? 'Saving...' : 'Save Changes'}
+          {isPending ? 'Saving…' : 'Save changes'}
         </button>
         {dirty && !isPending && (
           <span style={{ fontSize: '0.75rem', color: '#D97706', fontWeight: 500 }}>Unsaved changes</span>

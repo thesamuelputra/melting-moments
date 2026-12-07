@@ -375,7 +375,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
     if (from === 'map' && (clusterList || !next)) pendingFocus.current = [id];
     setSelected(next);
     setClusterList(null);
-    setAnnounce(next ? `${nameOf(next)} chosen.` : 'Nothing chosen.');
+    setAnnounce(next ? `${nameOf(next)} chosen` : 'Nothing chosen');
     if (!next) return;
     if (next !== KITCHEN.id && target && box) {
       const holder = targetItems.find((it) => it.ids.includes(next));
@@ -401,12 +401,12 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
       pendingFocus.current = it.ids;
       setClusterList(null);
       setFrame({ type: 'ids', ids: it.ids, minSpan: CLUSTER_SPAN });
-      setAnnounce(`Zoomed in to ${it.ids.length} places.`);
+      setAnnounce(`Zoomed in to ${it.ids.length} places`);
     } else {
       // Too close together to pull apart: list them under the map instead
       setClusterList(it.ids);
       setSelected(null);
-      setAnnounce(`${it.ids.length} places here, listed under the map.`);
+      setAnnounce(`${it.ids.length} places here, listed under the map`);
     }
   };
 
@@ -433,7 +433,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
     setFrame(kept && !inGreaterVictoria(kept) ? { type: 'ids', ids: [KITCHEN.id, kept.id], minSpan: MIN_SPAN } : { type: 'home' });
     const n = f === 'all' ? places.length : counts[f];
     const noun = f === 'all' ? (n === 1 ? 'place' : 'places') : f === 'grocery' ? (n === 1 ? 'grocer' : 'grocers') : n === 1 ? 'restaurant' : 'restaurants';
-    setAnnounce(`Showing ${n} ${noun} and the kitchen.`);
+    setAnnounce(`Showing ${n} ${noun} and the kitchen`);
   };
 
   const showAll = () => {
@@ -441,7 +441,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
     pendingFocus.current = [KITCHEN.id];
     setFrame({ type: 'all' });
     setClusterList(null);
-    setAnnounce('Showing every place on the map.');
+    setAnnounce('Showing every place on the map');
   };
 
   const isPointer = (e: MouseEvent) => e.detail > 0;
@@ -468,7 +468,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
       <a href={directionsUrl('Guido’s Gourmet', SITE.addressFull)} target="_blank" rel="noopener noreferrer">
         Directions<span className="g-sr-only"> to Guido&rsquo;s kitchen (opens in a new tab)</span>
       </a>
-      <Link href="/guidos/order">Order ahead</Link>
+      <Link href="/guidos/order">Order</Link>
     </>
   );
 
@@ -584,7 +584,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
                     className={`g-map-pin g-map-cluster${isSel ? ' is-selected' : ''}`}
                     style={style}
                     tabIndex={tab}
-                    aria-label={`${it.ids.length} places: ${it.ids.map((id) => nameOf(id)).join(', ')}. Show them`}
+                    aria-label={`Show ${it.ids.length} places: ${it.ids.map((id) => nameOf(id)).join(', ')}`}
                     onFocus={() => setFocusKey(it.key)}
                     onClick={() => openCluster(it)}
                   >
@@ -696,7 +696,7 @@ export default function StockistMap({ stockists }: { stockists: Stockist[] }) {
       </div>
 
       <p className="g-places-ask">
-        Would you like Guido&rsquo;s in your shop or on your menu? <Link href="/contact">Get in touch</Link>
+        Shops and restaurants can stock Guido&rsquo;s meals. <Link href="/contact">Contact us</Link>
       </p>
     </div>
   );

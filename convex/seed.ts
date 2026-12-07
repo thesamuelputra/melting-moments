@@ -12,7 +12,7 @@ const allItems = [
   { category: 'ANTIPASTO', name: 'Fresh Fruits', description: 'Seasonal fresh fruit display', priceLabel: 'Included', orderIndex: 1 },
   { category: 'ANTIPASTO', name: 'Assorted Cheeses', description: 'Selection of imported and domestic cheeses', priceLabel: 'Included', orderIndex: 2 },
   { category: 'ANTIPASTO', name: 'Deli Meat Mirror', description: 'Cured meats arranged on a mirror display', priceLabel: 'Included', orderIndex: 3 },
-  { category: 'ANTIPASTO', name: 'European Platter', description: 'Premium European-style antipasto selection', priceLabel: 'Included', orderIndex: 4 },
+  { category: 'ANTIPASTO', name: 'European Platter', description: 'European-style antipasto platter', priceLabel: 'Included', orderIndex: 4 },
 
   // ===== SALADS =====
   { category: 'SALADS', name: 'Garden Salad', description: 'Fresh greens with house vinaigrette', priceLabel: 'Included', orderIndex: 1 },
@@ -20,13 +20,13 @@ const allItems = [
   { category: 'SALADS', name: 'Roasted Corn Salsa Salad', description: 'Fire-roasted corn with fresh salsa', priceLabel: 'Included', orderIndex: 3 },
 
   // ===== STARCHES =====
-  { category: 'STARCHES', name: 'Saffron Rice', description: 'Fragrant basmati rice with saffron threads', priceLabel: 'Included', orderIndex: 1 },
+  { category: 'STARCHES', name: 'Saffron Rice', description: 'Basmati rice with saffron', priceLabel: 'Included', orderIndex: 1 },
   { category: 'STARCHES', name: 'Roasted Rosemary Red Skin Potatoes', description: 'Baby potatoes roasted with fresh rosemary', priceLabel: 'Included', orderIndex: 2 },
   { category: 'STARCHES', name: 'Penne Alfredo', description: 'Penne pasta in a creamy Alfredo sauce', priceLabel: 'Included', orderIndex: 3 },
   { category: 'STARCHES', name: 'Garlic Mashed Potatoes', description: 'Creamy mashed potatoes with roasted garlic', priceLabel: 'Included', orderIndex: 4 },
 
   // ===== VEGETABLES =====
-  { category: 'VEGETABLES', name: 'Hot Steamed Vegetables', description: 'Seasonal medley of steamed vegetables', priceLabel: 'Included', orderIndex: 1 },
+  { category: 'VEGETABLES', name: 'Hot Steamed Vegetables', description: 'Steamed seasonal vegetables', priceLabel: 'Included', orderIndex: 1 },
   { category: 'VEGETABLES', name: 'Fiery Green Beans', description: 'Green beans sautéed with chili flakes', priceLabel: 'Included', orderIndex: 2 },
   { category: 'VEGETABLES', name: 'Grilled Mediterranean Vegetables', description: 'Zucchini, eggplant, peppers grilled with herbs', priceLabel: 'Included', orderIndex: 3 },
 
@@ -56,13 +56,13 @@ const allItems = [
   { category: 'SOIREE', name: 'Mushroom Arancini', description: 'Wild mushroom risotto balls, deep-fried with truffle aioli', priceLabel: '$4.50/ea', orderIndex: 5 },
 
   // ===== PEASANO DINNER =====
-  { category: 'PEASANO', name: 'Peasano Family Dinner', description: 'Authentic Italian family-style dinner with antipasto, fresh pasta, roasted meats, vegetables, breads, and dessert', priceLabel: '$55/pp', orderIndex: 1 },
-  { category: 'PEASANO', name: "Nonno's Table", description: 'Upgraded Italian feast with seafood, handmade ravioli, veal scallopini, tiramisu', priceLabel: '$72/pp', orderIndex: 2 },
+  { category: 'PEASANO', name: 'Peasano Family Dinner', description: 'Italian dinner served family style: antipasto, fresh pasta, roasted meats, vegetables, breads and dessert', priceLabel: '$55/pp', orderIndex: 1 },
+  { category: 'PEASANO', name: "Nonno's Table", description: 'Italian dinner with seafood, handmade ravioli, veal scallopini and tiramisu', priceLabel: '$72/pp', orderIndex: 2 },
 
   // ===== MEXICAN FIESTA =====
   { category: 'MEXICAN', name: 'Fiesta Buffet', description: 'Chicken, beef and veggie fajitas with all the fixings, Spanish rice, refried beans, tortilla chips with salsa and guacamole', priceLabel: '$45/pp', orderIndex: 1 },
   { category: 'MEXICAN', name: 'Taco Bar', description: 'Build-your-own taco station with seasoned ground beef, chicken, fish, all toppings, rice and beans', priceLabel: '$38/pp', orderIndex: 2 },
-  { category: 'MEXICAN', name: 'Nacho Station', description: 'Loaded nacho bar with all toppings, great as an appetizer add-on', priceLabel: '$12/pp', orderIndex: 3 },
+  { category: 'MEXICAN', name: 'Nacho Station', description: 'Nacho bar with all the toppings, offered as an appetizer add-on', priceLabel: '$12/pp', orderIndex: 3 },
 
   // ===== BBQ =====
   { category: 'BBQ', name: 'Classic BBQ Package', description: 'Hamburgers, hot dogs, chicken burgers, coleslaw, potato salad, corn on the cob, condiments', priceLabel: '$35/pp', orderIndex: 1 },
@@ -91,7 +91,7 @@ const allItems = [
   { category: 'BEVERAGES', name: 'Coffee & Tea Station', description: 'Fresh brewed coffee, selection of teas, cream, sugar, honey', priceLabel: '$3.50/pp', orderIndex: 1 },
   { category: 'BEVERAGES', name: 'Juice Bar', description: 'Assorted chilled fruit juices and sparkling water', priceLabel: '$4.50/pp', orderIndex: 2 },
   { category: 'BEVERAGES', name: 'Lemonade & Iced Tea', description: 'Fresh-squeezed lemonade and house-brewed iced tea station', priceLabel: '$4.00/pp', orderIndex: 3 },
-  { category: 'BEVERAGES', name: 'Hot Chocolate Station', description: 'Rich hot chocolate with marshmallows, whipped cream, and chocolate shavings', priceLabel: '$5.00/pp', orderIndex: 4 },
+  { category: 'BEVERAGES', name: 'Hot Chocolate Station', description: 'Hot chocolate with marshmallows, whipped cream and chocolate shavings', priceLabel: '$5.00/pp', orderIndex: 4 },
 ];
 
 // Run via CLI: npx convex run seed:seedMenuItems '{"adminSecret":"..."}'
