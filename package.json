@@ -18,13 +18,13 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@vinext/cloudflare": "^1.5.1",
-    "convex": "^1.36.1",
-    "next": "^16.2.7",
+    "convex": "^1.51.2",
+    "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-server-dom-webpack": "^19.3.1",
     "resend": "^6.12.2",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.6",
     "vinext": "^1.4.9"
   },
   "devDependencies": {
@@ -35,16 +35,17 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.7",
+    "eslint-config-next": "^16.5.1",
     "typescript": "^5",
     "vite": "^8.4.3",
     "wrangler": "^4.173.1"
   },
   "overrides": {
-    "postcss": "^8.5.10",
+    "fflate": "^0.7.5",
+    "postcss": "^8.5.35",
     "uuid": "^14.0.0",
-    "ws": ">=8.21.0",
-    "sharp": "^0.35.3"
+    "ws": "^8.23.1",
+    "sharp": "^0.35.6"
   },
   "type": "module"
 }
