@@ -6,7 +6,7 @@ This document describes the system as it exists in the repository. For metadata,
 
 The application is built on three managed services:
 
-1. **Vercel** hosts the Next.js App Router application (Next.js 16, installed version 16.2.7, React 19.2.4, TypeScript). It serves the public marketing site as static pages with incremental static regeneration, renders the admin console as dynamic server-rendered routes, runs the middleware in `src/proxy.ts` on every request, and exposes two JSON API routes for the public forms. Vercel Analytics is loaded from the root layout.
+1. **Cloudflare Workers** hosts the Next.js App Router application (Next.js 16.2, React 19.3, TypeScript). The app is built with vinext, which implements the Next.js APIs on Vite and compiles the whole app into one Worker (configured in `vite.config.ts` and `wrangler.jsonc`). The Worker serves the public marketing site as cached pages with incremental static regeneration, renders the admin console per request, runs the middleware in `src/proxy.ts` on every request, and exposes two JSON API routes for the public forms. Static files come from Workers static assets, and `next/image` resizing goes through the Cloudflare Images binding.
 2. **Convex** is the system of record. All persistent data (catering menu, CMS copy, FAQs, testimonials, inquiries, Guido's products and orders, the activity log) lives in the tables defined in `convex/schema.ts`. The Next.js server talks to Convex over HTTP using `fetchQuery` and `fetchMutation` from `convex/nextjs`. Public pages never open a Convex websocket; the reactive client (`src/app/ConvexClientProvider.tsx`) wraps only the admin tree.
 3. **Resend** sends transactional email: owner notification and customer confirmation for catering inquiries, and owner notification for Guido's orders. Email failures are logged and never fail the request, because the lead is already saved in Convex before any email is attempted.
 
@@ -32,17 +32,19 @@ Admin saves that touch public content invalidate the cache immediately:
 
 So content edits appear on the public site as soon as the next request comes in; the 300-second window only matters for changes made outside the admin console (for example, edits made directly in the Convex dashboard).
 
+On Cloudflare, vinext keeps these cache entries (rendered pages and `unstable_cache` results) in the `VINEXT_KV_CACHE` KV namespace, so every Worker instance shares one cache. Invalidating a tag writes a marker to KV: visitors in the same region as the editor see the change at once, and other regions within about a minute, which is how long KV takes to propagate.
+
 Inquiry and Guido's-order actions hold no public-facing content, so they revalidate only `/admin` paths and skip the `cms` tag (see `src/app/admin/inquiries/actions.ts`).
 
 Admin routes are dynamic. `src/app/admin/layout.tsx` awaits `connection()` (this Next version's replacement for `unstable_noStore`) and calls `requireAdminOrRedirect()`, which reads cookies. Nothing under `/admin` is ever cached.
 
-Route-level redirects: `/quote` calls `permanentRedirect('/contact')` (308, deliberately kept out of the sitemap); `next.config.ts` permanently redirects `/gallery`, `/family-style` and `/fountains` to `/catering`, and `/corporate` and `/private-events` to `/events`.
+Route-level redirects: `/quote` calls `permanentRedirect('/contact')` (308, deliberately kept out of the sitemap); `next.config.ts` permanently redirects `/catering`, `/gallery`, `/family-style` and `/fountains` to `/`, `/corporate` and `/private-events` to `/events`, and `/guidos/menu` to `/guidos`.
 
 ## Directory layout
 
 | Path | Purpose |
 | --- | --- |
-| `convex/` | Convex schema, queries, mutations, and guarded seed scripts. Deployed separately with `npx convex deploy`; pushing to git or Vercel does not update Convex functions. |
+| `convex/` | Convex schema, queries, mutations, and guarded seed scripts. Deployed separately with `npx convex deploy`; pushing to git or deploying the Worker does not update Convex functions. |
 | `convex/lib.ts` | Shared backend helpers: `assertAdmin`, status enums, in-transaction activity logging with pruning, and input validators. |
 | `convex/seed.ts` | Guarded seeds for `menuItems` and `guidosProducts`, run from the CLI. |
 | `src/proxy.ts` | Middleware: security headers (including CSP), admin route protection with sliding session renewal, per-IP rate limiting for the form APIs, and the guidosgourmet.ca host redirect. |
@@ -138,7 +140,7 @@ There is a single admin identity, authenticated by password.
 
 **Login.** `src/app/admin-login/actions.ts` compares the submitted password against `ADMIN_PASSWORD` in constant time (both sides are SHA-256 hashed first so `timingSafeEqual` sees equal lengths), then mints a 7-day token (`SESSION_DURATION_MS`) and sets it as the `admin_token` cookie: `httpOnly`, `secure` in production, `sameSite: 'strict'`, `path: '/'`.
 
-**Login rate limiting.** An in-memory, per-instance limiter applies exponential backoff per IP after 5 failures (30 seconds, doubling per additional failure, capped at 32 minutes), keyed by `x-forwarded-for`. A global bucket capped at 100 failures backstops distributed guessing across IPs; it is cleared on any successful login so accumulated bot noise can never lock out the real admin. Stale entries are pruned after an hour of inactivity.
+**Login rate limiting.** An in-memory, per-instance limiter applies exponential backoff per IP after 5 failures (30 seconds, doubling per additional failure, capped at 32 minutes), keyed by the visitor IP from `src/lib/client-ip.ts` (Cloudflare's `cf-connecting-ip`, which clients cannot forge). A global bucket capped at 100 failures backstops distributed guessing across IPs; it is cleared on any successful login so accumulated bot noise can never lock out the real admin. Stale entries are pruned after an hour of inactivity.
 
 **Middleware protection and sliding renewal.** For every `/admin` request (excluding `/admin-login`), `src/proxy.ts` verifies the cookie: format, expiry, and HMAC in constant time. Invalid or missing tokens redirect to `/admin-login`; a valid session visiting `/admin-login` redirects to `/admin`. When a valid token has less than 3.5 days remaining (`RENEWAL_THRESHOLD_MS`), the middleware mints a fresh 7-day token on the response with the same cookie attributes, so an active admin never gets logged out mid-week while an abandoned session still expires.
 
@@ -146,7 +148,7 @@ There is a single admin identity, authenticated by password.
 
 **Defense in depth.** `src/app/admin/layout.tsx` calls `requireAdminOrRedirect()` on every admin render, so even if a request bypassed the middleware, the layout bounces unauthenticated users to `/admin-login` before any data is fetched.
 
-**The Convex layer verifies independently.** `ADMIN_PASSWORD` must be set to the identical value in both the Vercel environment and the Convex deployment environment. Next.js verifies the session; Convex verifies the `adminSecret` each call carries. A mismatch produces a working login whose every action fails with "Unauthorized".
+**The Convex layer verifies independently.** `ADMIN_PASSWORD` must be set to the identical value in both the Worker's secrets and the Convex deployment environment. Next.js verifies the session; Convex verifies the `adminSecret` each call carries. A mismatch produces a working login whose every action fails with "Unauthorized".
 
 ## Admin console architecture
 
@@ -184,7 +186,7 @@ type ActionResult =
 
 ## Security posture
 
-**Headers.** `src/proxy.ts` sets all security headers on every matched response (the matcher covers effectively all routes): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, HSTS for two years with `includeSubDomains; preload`, `X-XSS-Protection: 0` (the legacy auditor is deliberately disabled; CSP is the real defense), `Referrer-Policy: strict-origin-when-cross-origin`, a Permissions-Policy denying camera, microphone, and geolocation, and a CSP restricting scripts to self plus Vercel Analytics, styles and fonts to self plus Google Fonts, and connections to self, `*.convex.cloud` (https and wss), `*.resend.com`, and the Vercel analytics endpoints, with `frame-ancestors 'none'`, `base-uri 'self'`, and `form-action 'self'`. `'unsafe-eval'` is appended to `script-src` only outside production. `next.config.ts` intentionally sets no headers so there is a single source of truth.
+**Headers.** `src/proxy.ts` sets all security headers on every matched response (the matcher covers effectively all routes): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, HSTS for two years with `includeSubDomains; preload`, `X-XSS-Protection: 0` (the legacy auditor is deliberately disabled; CSP is the real defense), `Referrer-Policy: strict-origin-when-cross-origin`, a Permissions-Policy denying camera, microphone, and geolocation, and a CSP restricting scripts to self, styles and fonts to self plus Google Fonts, and connections to self, `*.convex.cloud` (https and wss), and `*.resend.com`, with `frame-ancestors 'none'`, `base-uri 'self'`, and `form-action 'self'`. `'unsafe-eval'` is appended to `script-src` only outside production. `next.config.ts` intentionally sets no headers so there is a single source of truth.
 
 **Input validation in layers.** Client-side checks give inline feedback; server actions and API routes enforce the authoritative limits (length caps on every field, email format via `isValidEmail`, enum checks, an allowlist of writable settings keys in `SETTINGS_KEYS`); Convex mutations validate again through argument validators and the helpers in `convex/lib.ts`. The settings and banner modules share one validation module between the client and the action so the two layers cannot drift.
 
@@ -196,12 +198,12 @@ type ActionResult =
 
 **JSON-LD escaping.** Structured data is serialized with `jsonLdSafe`, which escapes `<`, `>`, and `&` as unicode escapes so CMS-controlled strings cannot close the `<script type="application/ld+json">` element. See [seo.md](seo.md).
 
-**Secrets.** `ADMIN_PASSWORD` serves three roles: the login password, the HMAC key for session tokens, and the shared secret Convex functions verify. It exists only in server environments (Vercel and the Convex deployment) and is passed server-to-server as `adminSecret`; it never reaches the browser. `RESEND_API_KEY` is server-only. The only `NEXT_PUBLIC_` variable is the Convex deployment URL, which is not a secret.
+**Secrets.** `ADMIN_PASSWORD` serves three roles: the login password, the HMAC key for session tokens, and the shared secret Convex functions verify. It exists only in server environments (the Worker's secrets and the Convex deployment) and is passed server-to-server as `adminSecret`; it never reaches the browser. `RESEND_API_KEY` is server-only. The only `NEXT_PUBLIC_` variable is the Convex deployment URL, which is not a secret.
 
 ## Deployment topology
 
-- **Vercel** builds and hosts the Next.js app. The production alias is `melting-moments-seven.vercel.app`. The `meltingmoments.ca` DNS has not yet been cut over to Vercel; pointing the domain at the project is the go-live switch. The middleware's `guidosgourmet` redirect likewise becomes active once that domain is attached.
-- **Convex** runs as two deployments: production `impartial-woodpecker-979` and development `impressive-rhinoceros-224`. The Vercel Production environment points `NEXT_PUBLIC_CONVEX_URL` at the production deployment; Preview and local development point at the dev deployment. Convex functions deploy separately with `npx convex deploy`; pushing to git or Vercel does not update them.
+- **Cloudflare** runs the site as the `melting-moments` Worker, deployed with `npm run deploy` and live at `https://melting-moments.samuel-putra101.workers.dev`. The `meltingmoments.ca` DNS has not yet been moved to Cloudflare; adding the domain to Cloudflare and attaching it to the Worker is the go-live switch (see [operations.md](operations.md)). The middleware's `guidosgourmet` redirect likewise becomes active once that domain is attached. The Worker has three bindings: `ASSETS` (static files), `IMAGES` (image resizing) and `VINEXT_KV_CACHE` (the page and data cache).
+- **Convex** runs as two deployments: production `impartial-woodpecker-979` and development `impressive-rhinoceros-224`. `npm run deploy` compiles the production URL into the Worker; local development reads the dev deployment from `.env.local`. Convex functions deploy separately with `npx convex deploy`; pushing to git or deploying the Worker does not update them.
 - **Resend** handles all transactional email and requires domain verification for `meltingmoments.ca` before `RESEND_FROM` can use a real address.
 
 Environment variables, verified against the code:
@@ -209,7 +211,7 @@ Environment variables, verified against the code:
 | Variable | Read by | Behavior when missing |
 | --- | --- | --- |
 | `NEXT_PUBLIC_CONVEX_URL` | The `convex/nextjs` fetch helpers and `ConvexClientProvider` | Public pages render hardcoded fallback copy; the admin tree renders without a reactive client instead of crashing. |
-| `ADMIN_PASSWORD` | `src/lib/auth.ts`, `src/proxy.ts`, and independently by `assertAdmin` in Convex | Missing anywhere: admin fails closed. Mismatch between Vercel and Convex: login succeeds but every admin action returns unauthorized. |
+| `ADMIN_PASSWORD` | `src/lib/auth.ts`, `src/proxy.ts`, and independently by `assertAdmin` in Convex | Missing anywhere: admin fails closed. Mismatch between the Worker and Convex: login succeeds but every admin action returns unauthorized. |
 | `RESEND_API_KEY` | Both API routes | Submissions still save to Convex; no email sends. |
 | `RESEND_FROM` | Both API routes | Falls back to `onboarding@resend.dev`, which cannot deliver to customers. Must be an address on a Resend-verified domain. |
 | `OWNER_EMAIL` | Both API routes | Defaults to `info@meltingmoments.ca`. |

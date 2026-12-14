@@ -3,7 +3,6 @@ import { Instrument_Serif, Inter } from 'next/font/google'
 import './globals.css'
 import PublicShell from '@/components/PublicShell'
 import BannerWrapper from '@/components/BannerWrapper'
-import { Analytics } from '@vercel/analytics/react'
 import { getSettings } from '@/lib/cms'
 import { SITE, catererNode, websiteNode, JsonLd } from '@/lib/seo'
 
@@ -91,7 +90,6 @@ export default async function RootLayout({
         <PublicShell>
           {children}
         </PublicShell>
-        <Analytics />
         <JsonLd data={business} />
         <JsonLd data={websiteNode()} />
       </body>

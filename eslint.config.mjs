@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // vinext and Wrangler build output for the Cloudflare Worker.
+    "dist/**",
+    ".vinext/**",
+    ".wrangler/**",
     // Convex codegen output is not authored by us; linting it only surfaces
     // unused eslint-disable warnings.
     "convex/_generated/**",

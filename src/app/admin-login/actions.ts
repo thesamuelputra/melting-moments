@@ -4,6 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import crypto from 'crypto';
 import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_MS } from '@/lib/auth';
+import { clientIp } from '@/lib/client-ip';
 
 // Constant-time string comparison. Hashing both sides first normalizes
 // lengths so crypto.timingSafeEqual can be used without leaking length info.
@@ -21,10 +22,11 @@ const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
 const MAX_ATTEMPTS = 5;             // per-IP failures before backoff kicks in
 const BASE_LOCKOUT_MS = 30_000;     // 30 seconds, doubling per extra failure
 const GLOBAL_KEY = '__global__';
-// The per-IP limiter is the primary defense (x-forwarded-for is platform-set
-// on Vercel). The global cap is a coarse backstop against distributed
-// guessing; set well above ambient bot noise so accumulated stray failures
-// can never lock out the real admin, and cleared on every successful login.
+// The per-IP limiter is the primary defense (cf-connecting-ip is set by
+// Cloudflare and cannot be forged by the client). The global cap is a coarse
+// backstop against distributed guessing; set well above ambient bot noise so
+// accumulated stray failures can never lock out the real admin, and cleared
+// on every successful login.
 const GLOBAL_MAX_ATTEMPTS = 100;
 const STALE_ENTRY_MS = 60 * 60 * 1000; // prune records idle for 1h
 let lastPruneAt = 0;
@@ -44,10 +46,7 @@ function pruneLoginAttempts(now: number) {
 async function getClientKey(): Promise<string> {
   // Key by IP so one guesser cannot lock out the real admin, while the
   // GLOBAL_KEY bucket still caps distributed attempts across IPs.
-  const headerStore = await headers();
-  return headerStore.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || headerStore.get('x-real-ip')
-    || 'unknown';
+  return clientIp(await headers());
 }
 
 function checkRateLimit(key: string, maxAttempts: number): { blocked: boolean; retryAfterSeconds?: number } {

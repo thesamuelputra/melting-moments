@@ -6,11 +6,11 @@ What remains after the full-site audit and its two fix passes. Of the 50 finding
 
 ### F02 (P1) · Cut the domain over to this deployment
 
-**Where:** DNS and Vercel; every canonical, OG url, sitemap entry, and JSON-LD @id in the code already points at https://meltingmoments.ca.
+**Where:** DNS and Cloudflare; every canonical, OG url, sitemap entry, and JSON-LD @id in the code already points at https://meltingmoments.ca.
 
-**Why it is not done here:** it is an infrastructure and DNS action, not a code change. Today meltingmoments.ca still serves the old 2023 site over HTTP, while the new site lives at the melting-moments-seven.vercel.app alias.
+**Why it is not done here:** it is an infrastructure and DNS action, not a code change. Today meltingmoments.ca still serves the old 2023 site over HTTP, while the new site runs on Cloudflare at melting-moments.samuel-putra101.workers.dev.
 
-**Recommended:** add meltingmoments.ca (and guidosgourmet.ca if used) as domains on the Vercel project, point the DNS records at Vercel, let the certificate provision, then confirm `curl -I https://meltingmoments.ca` returns the new site over HTTPS. This is the single launch blocker.
+**Recommended:** add meltingmoments.ca (and guidosgourmet.ca if used) to Cloudflare, switch the nameservers at the registrar, attach the domain to the melting-moments Worker as a custom domain, then confirm `curl -I https://meltingmoments.ca` returns the new site over HTTPS. The steps are in docs/operations.md under the domain cutover checklist. This is the single launch blocker.
 
 ### F40 (P3) · Confirm the "Peasano" spelling
 

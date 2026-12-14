@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { clientIp } from '@/lib/client-ip'
 
 // ===== Admin session tokens =====
 // v2 format: `v2.<expiresAtMs>.<hmacHex>`
@@ -116,11 +117,11 @@ function addSecurityHeaders(response: NextResponse): NextResponse {
   const scriptEval = process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : '';
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${scriptEval} https://va.vercel-scripts.com`,  // Next.js inline/runtime + Vercel Analytics
+    `script-src 'self' 'unsafe-inline'${scriptEval}`,  // inline runtime scripts the framework emits
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.resend.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+    "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.resend.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -147,9 +148,7 @@ export async function proxy(request: NextRequest) {
   // Contact and order API rate limiting
   const rateLimitedPaths = ['/api/contact', '/api/guidos-order'];
   if (rateLimitedPaths.includes(request.nextUrl.pathname) && request.method === 'POST') {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-      || request.headers.get('x-real-ip')
-      || 'unknown';
+    const ip = clientIp(request.headers);
 
     if (isContactRateLimited(ip)) {
       return NextResponse.json(
