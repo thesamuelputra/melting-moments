@@ -34,7 +34,7 @@ Admin sessions are HMAC-SHA256 signed, expiring tokens (not JWTs), verified in b
 
 ## Getting started
 
-Prerequisites: Node 20.9 or newer, npm, and a Convex account (or access to the team's Convex project).
+Prerequisites: Node 22.19 or newer (Wrangler and vinext need it), npm, and a Convex account (or access to the team's Convex project).
 
 ```bash
 npm install
