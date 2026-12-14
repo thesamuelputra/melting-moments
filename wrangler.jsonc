@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "melting-moments",
+  "compatibility_date": "2026-12-14",
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*"
+    ]
+  },
+  // Resizes and converts the site's photos for next/image.
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Shared page and data cache, so every Worker instance serves the same
+  // cached pages and an admin edit clears them everywhere.
+  "kv_namespaces": [
+    {
+      "binding": "VINEXT_KV_CACHE",
+      "id": "9fd7b61ae17a483db60ea1971ab4d9f6"
+    }
+  ],
+  // Keeps request logs and errors in the Cloudflare dashboard.
+  "observability": {
+    "enabled": true
+  }
+}

@@ -43,3 +43,8 @@ next-env.d.ts
 # local tooling artifacts
 audit-artifacts/
 .playwright-mcp/
+# vinext build output and local Worker state
+/dist/
+.vinext/
+.wrangler/
+.dev.vars*

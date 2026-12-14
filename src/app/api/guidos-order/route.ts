@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { fetchMutation } from 'convex/nextjs';
 import { api } from '@/../convex/_generated/api';
 import { Resend } from 'resend';
+import { clientIp } from '@/lib/client-ip';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -25,14 +26,10 @@ export async function POST(request: Request) {
     }
 
     // Authoritative rate limit, backed by Convex. The in-memory limiter in
-    // src/proxy.ts is per-isolate on Vercel, so it stays as a best-effort
+    // src/proxy.ts is per-isolate on Cloudflare, so it stays as a best-effort
     // front line while this check is the one that holds globally. Fails
     // open: a Convex outage must never block a real order.
-    const forwardedFor = request.headers.get('x-forwarded-for');
-    const ip =
-      forwardedFor?.split(',')[0]?.trim() ||
-      request.headers.get('x-real-ip') ||
-      'unknown';
+    const ip = clientIp(request.headers);
     try {
       const rate = await fetchMutation(api.rateLimits.hit, {
         adminSecret: process.env.ADMIN_PASSWORD!,
