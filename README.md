@@ -19,11 +19,11 @@ The site runs on Cloudflare Workers. [vinext](https://github.com/cloudflare/vine
 
 | Layer | Choice | Version |
 | --- | --- | --- |
-| Framework | Next.js (App Router) | 16.2 |
+| Framework | Next.js (App Router) | 16.5 |
 | Build and hosting | vinext on Vite, deployed as a Cloudflare Worker with Wrangler | vinext 1.4, Vite 8, Wrangler 4 |
 | UI | React / React DOM | 19.3 |
 | Language | TypeScript | 5.x |
-| Backend and database | Convex | 1.36.1 |
+| Backend and database | Convex | 1.51 |
 | Transactional email | Resend | 6.12.2 |
 | Image resizing for `next/image` | Cloudflare Images binding | |
 | Image processing (OG crops) | sharp | 0.35 |
@@ -76,6 +76,7 @@ Note: the Convex backend deploys separately (`npx convex deploy`). Pushing to gi
 
 ```
 convex/            Convex backend: schema, queries and mutations per table, guarded seed functions
+convex.json        Convex CLI settings (keeps `npx convex dev` from writing an AGENTS.md file)
 docs/              Team documentation and owner-facing PDFs
 public/            Static assets: photography, OG crops (public/og), favicons
 scripts/           generate-og.mjs, regenerates the 1200x630 OpenGraph crops

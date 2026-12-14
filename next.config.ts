@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   // including CSP, X-Frame-Options, etc.
   // Drop the x-powered-by: Next.js header (avoid advertising the stack).
   poweredByHeader: false,
+  // Stop `next dev` from adding an AGENTS.md file to the repo.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   async redirects() {
     return [
       // The catering overview page was folded into the home page, which already
